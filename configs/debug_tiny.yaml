@@ -1,0 +1,43 @@
+run_name: nano-forge-debug-tiny
+seed: 42
+
+model:
+  vocab_size: 512
+  max_seq_len: 256
+  n_layers: 4
+  d_model: 192
+  n_heads: 6
+  n_kv_heads: 2
+  d_ff: 512
+  pos_encoding: rope
+  rope_theta: 10000.0
+  mlp_type: swiglu
+  norm_eps: 1.0e-6
+  dropout: 0.0
+  tie_weights: true
+
+train:
+  data_dir: artifacts/debug_shards
+  tokenizer_dir: artifacts/debug_tokenizer
+  output_dir: runs/debug_tiny
+  local_checkpoint_dir: checkpoints/debug_tiny
+  dtype: float32
+  torch_compile: false
+  batch_size: 4
+  grad_accum_steps: 2
+  max_steps: 30
+  stop_at_step: null
+  warmup_steps: 5
+  max_lr: 1.0e-3
+  min_lr: 1.0e-4
+  weight_decay: 0.01
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  log_interval: 5
+  eval_interval: 15
+  eval_batches: 4
+  checkpoint_interval: 15
+  milestone_steps: [30]
+  num_workers: 0
+  auto_unassign: false

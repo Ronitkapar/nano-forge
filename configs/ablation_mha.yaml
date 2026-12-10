@@ -1,0 +1,43 @@
+run_name: nano-forge-97m-ablation-mha
+seed: 42
+
+model:
+  vocab_size: 16384
+  max_seq_len: 1024
+  n_layers: 12
+  d_model: 768
+  n_heads: 12
+  n_kv_heads: 12            # Ablation 2: Standard MHA (12 KV heads) vs GQA (4 KV heads)
+  d_ff: 2048                # Set to 1792 if strictly iso-parameter (~88M) is desired
+  pos_encoding: rope
+  rope_theta: 10000.0
+  mlp_type: swiglu
+  norm_eps: 1.0e-6
+  dropout: 0.0
+  tie_weights: true
+
+train:
+  data_dir: /content/shards
+  tokenizer_dir: artifacts/tokenizer
+  output_dir: /content/drive/MyDrive/nano-forge/runs/ablation_mha
+  local_checkpoint_dir: checkpoints/ablation_mha
+  dtype: bfloat16
+  torch_compile: true
+  batch_size: 32
+  grad_accum_steps: 8
+  max_steps: 6870           # Identical LR decay schedule as baseline
+  stop_at_step: 1145        # Stop at 300M tokens for exact apples-to-apples comparison
+  warmup_steps: 350
+  max_lr: 6.0e-4
+  min_lr: 6.0e-5
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  log_interval: 25
+  eval_interval: 250
+  eval_batches: 200
+  checkpoint_interval: 500
+  milestone_steps: [1145]
+  num_workers: 2
+  auto_unassign: false
