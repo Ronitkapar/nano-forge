@@ -87,6 +87,7 @@ def run_qualitative_samples(
         decoded = tokenizer.decode(out_ids[0].tolist(), skip_special_tokens=True)
         print(decoded[:280].replace("\n", "\\n"))
     print("---------------------------------------\n")
+    model.train()
 
 
 def pretrain(cfg: ExperimentConfig, resume_path: str | None = None) -> Path:
@@ -197,6 +198,7 @@ def pretrain(cfg: ExperimentConfig, resume_path: str | None = None) -> Path:
         model.train()
         window_t0 = time.perf_counter()
         window_tokens = 0
+        steady_t0: float | None = None
 
         for step in range(start_step + 1, stop_step + 1):
             current_step = step
@@ -227,6 +229,9 @@ def pretrain(cfg: ExperimentConfig, resume_path: str | None = None) -> Path:
                 else:
                     scaled_loss.backward()
 
+            if not math.isfinite(accum_loss):
+                raise RuntimeError(f"Non-finite train loss at step {step}: {accum_loss}")
+
             if scaler is not None and use_scaler:
                 scaler.unscale_(optimizer)
             grad_norm = float(torch.nn.utils.clip_grad_norm_(raw_model.parameters(), tcfg.grad_clip))
@@ -239,13 +244,28 @@ def pretrain(cfg: ExperimentConfig, resume_path: str | None = None) -> Path:
 
             window_tokens += tokens_per_step
 
-            if step % tcfg.log_interval == 0 or step == 1 or step == stop_step:
+            ran_periodic_io = False
+            if (
+                step % tcfg.log_interval == 0
+                or step == 1
+                or step == start_step + 1
+                or step == stop_step
+                or step in milestone_set
+            ):
                 if device.type == "cuda":
                     torch.cuda.synchronize()
                 elapsed = max(time.perf_counter() - window_t0, 1e-6)
                 tok_s = window_tokens / elapsed
                 mfu = estimate_mfu(param_counts["non_embedding"], tok_s, device)
                 vram_gb = get_peak_vram_gb(device)
+                pct = 100.0 * step / max(stop_step, 1)
+                if steady_t0 is not None and step > start_step + 1:
+                    steps_elapsed = step - (start_step + 1)
+                    sec_per_step = max(time.perf_counter() - steady_t0, 1e-6) / steps_elapsed
+                    eta_min = ((stop_step - step) * sec_per_step) / 60.0
+                    eta_str = f"{eta_min:.1f}m"
+                else:
+                    eta_str = "--"
                 rec = {
                     "type": "train",
                     "step": step,
@@ -259,14 +279,16 @@ def pretrain(cfg: ExperimentConfig, resume_path: str | None = None) -> Path:
                 }
                 logger.log(rec)
                 print(
-                    f"step {step:5d}/{stop_step} | tok {rec['tokens_seen']/1e6:7.1f}M | "
+                    f"step {step:5d}/{stop_step} ({pct:5.1f}%) | tok {rec['tokens_seen']/1e6:7.1f}M | "
                     f"loss {accum_loss:.4f} | lr {lr:.2e} | gnorm {grad_norm:.2f} | "
-                    f"{tok_s:,.0f} tok/s | MFU {mfu*100:.1f}% | VRAM {vram_gb:.2f}GB"
+                    f"{tok_s:,.0f} tok/s | MFU {mfu*100:.1f}% | VRAM {vram_gb:.2f}GB | ETA {eta_str}"
                 )
                 window_t0 = time.perf_counter()
                 window_tokens = 0
+                if steady_t0 is None and step == start_step + 1:
+                    steady_t0 = time.perf_counter()
 
-            if step % tcfg.eval_interval == 0 or step == stop_step:
+            if step % tcfg.eval_interval == 0 or step == stop_step or step in milestone_set:
                 val_loss, val_ppl = evaluate_validation(
                     raw_model, val_loader, tcfg.eval_batches, device, amp_ctx
                 )
@@ -286,12 +308,19 @@ def pretrain(cfg: ExperimentConfig, resume_path: str | None = None) -> Path:
                     f"val_ppl {val_ppl:.2f} | best {best_val_loss:.4f}"
                 )
                 run_qualitative_samples(raw_model, tokenizer, device, step)
+                ran_periodic_io = True
 
             if step % tcfg.checkpoint_interval == 0 or step == stop_step:
                 _save_state(step, "latest.pt")
+                ran_periodic_io = True
 
             if step in milestone_set:
                 _save_state(step, f"step_{step:06d}.pt")
+                ran_periodic_io = True
+
+            if ran_periodic_io:
+                window_t0 = time.perf_counter()
+                window_tokens = 0
 
         return output_dir / "latest.pt"
     except Exception:

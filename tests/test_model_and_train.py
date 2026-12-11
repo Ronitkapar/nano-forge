@@ -7,7 +7,7 @@ import torch
 from nanoforge.config import ModelConfig, load_experiment_config
 from nanoforge.model.generate import GenerationConfig, generate_tokens
 from nanoforge.model.transformer import NanoForgeLM
-from nanoforge.train.utils import get_cosine_lr
+from nanoforge.train.utils import get_cosine_lr, get_rng_state, restore_rng_state
 
 
 def test_base_88m_exact_parameter_count() -> None:
@@ -69,3 +69,15 @@ def test_overfit_single_batch_and_generate() -> None:
     )
     assert out.shape == (1, 14)
     assert stats["tokens_generated"] == 8.0
+
+
+def test_restore_rng_state_round_trip() -> None:
+    state = get_rng_state()
+    expected = torch.rand(4)
+    state_copy = {
+        "python": state["python"],
+        "numpy": state["numpy"],
+        "torch": state["torch"].to(torch.int64),
+    }
+    restore_rng_state(state_copy)
+    assert torch.equal(torch.rand(4), expected)

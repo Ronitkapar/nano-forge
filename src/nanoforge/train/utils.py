@@ -106,6 +106,12 @@ def get_rng_state() -> dict[str, Any]:
     return state
 
 
+def _to_cpu_byte_tensor(state: Any) -> torch.Tensor:
+    if isinstance(state, torch.Tensor):
+        return state.detach().to(device="cpu", dtype=torch.uint8)
+    return torch.as_tensor(state, dtype=torch.uint8, device="cpu")
+
+
 def restore_rng_state(state: dict[str, Any]) -> None:
     if not state:
         return
@@ -114,9 +120,13 @@ def restore_rng_state(state: dict[str, Any]) -> None:
     if "numpy" in state:
         np.random.set_state(state["numpy"])
     if "torch" in state:
-        torch.set_rng_state(state["torch"])
+        torch.set_rng_state(_to_cpu_byte_tensor(state["torch"]))
     if "cuda" in state and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(state["cuda"])
+        cuda_states = state["cuda"]
+        if isinstance(cuda_states, (list, tuple)):
+            torch.cuda.set_rng_state_all([_to_cpu_byte_tensor(s) for s in cuda_states])
+        else:
+            torch.cuda.set_rng_state(_to_cpu_byte_tensor(cuda_states))
 
 
 class JSONLLogger:
