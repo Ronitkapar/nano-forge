@@ -1,0 +1,117 @@
+# Qualitative Base (step_006870.pt) vs SFT (best.pt) Comparison
+
+## Prompt 1
+Instruction: Write a Python function `is_palindrome(s)` that returns True if string `s` is a palindrome (ignoring case and spaces), and False otherwise.
+
+### Base (step_006870.pt) | tokens=160 | stop=max_new_tokens
+Write a Python function `is_palindrome(s)` that returns True if string `s` is a palindrome (ignoring case and spaces), and False otherwise.ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+
+### SFT (best.pt) | tokens=36 | stop=<|end_turn|>
+def is_palindrome(s):
+    if len(s) == 0:
+        return False
+    else:
+        return s[0] == s[1]
+
+========================================================================
+
+## Prompt 2
+Instruction: Write a Python function `fibonacci(n)` that returns a list of the first `n` Fibonacci numbers.
+
+### Base (step_006870.pt) | tokens=160 | stop=max_new_tokens
+Write a Python function `fibonacci(n)` that returns a list of the first `n` Fibonacci numbers.ABIC
+ABIC is a function of the `n` Fibonacci numbers.ABIC is a function of the `n` Fibonacci numbers.ABIC is a function of the `n` Fibonacci numbers.ABIC is a function of the `n` Fibonacci numbers.ABIC is a function of the `n` Fibonacci numbers.ABS
+ABS is a function of the `n` Fibonacci numbers.ABS is a function of the `n` Fibonacci numbers.ABS is a function of the `n` F
+
+### SFT (best.pt) | tokens=41 | stop=<|end_turn|>
+def fibonacci(n):
+    if n == 0:
+        return []
+    else:
+        return [fibonacci(n-1) for n in range(n+1)]
+
+========================================================================
+
+## Prompt 3
+Instruction: Write a Python function `binary_search(nums, target)` that returns the index of `target` in sorted list `nums`, or -1 if not found.
+
+### Base (step_006870.pt) | tokens=160 | stop=max_new_tokens
+Write a Python function `binary_search(nums, target, nums)` that returns the index of `nums` in sorted list `nums`, or -1 if not found.ABIC
+inessesWrite a Python function `binary_search(nums, target, nums)` that returns the index of `nums` in sorted list `nums`, or -1 if not found.ABIC
+inessesWrite a Python function `binary_search(nums, target, nums)` that returns the index of `nums` in sorted list `nums`, or -1 if not found.ABIC
+inessesWrite a Python function `binary_search(nums, target, nums)` that returns the index of `nums` in sorted list `nums`, or -
+
+### SFT (best.pt) | tokens=89 | stop=<|end_turn|>
+def binary_search(nums, target):
+    if len(nums) == 0:
+        return -1
+    else:
+        return nums[int(len(nums) / len(nums))] + nums[int(len(nums) / len(nums))]
+
+nums = [1, 2, 3, 4, 5]
+target = 10
+
+binary_search(nums, target)
+
+========================================================================

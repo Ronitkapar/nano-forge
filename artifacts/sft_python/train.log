@@ -1,0 +1,266 @@
+[m6] Checking GPU hardware...
+[m6] GPU: NVIDIA A100-SXM4-40GB, 40960 MiB
+[m6] Verifying Drive inputs...
+[m6] Staging sft_data, tokenizer, and step_006870.pt to /content/m6_stage...
+/content/m6_stage/:
+total 1009M
+drwxr-xr-x 2 root root  4.0K Dec 11 18:09 sft_data
+-rw------- 1 root root 1009M Dec 11 18:09 step_006870.pt
+drwxr-xr-x 2 root root  4.0K Dec 11 18:09 tokenizer
+
+/content/m6_stage/sft_data/:
+total 11M
+-rw------- 1 root root 9.8M Dec 11 18:09 train_sft.jsonl
+-rw------- 1 root root 517K Dec 11 18:09 val_sft.jsonl
+
+/content/m6_stage/tokenizer/:
+total 1.5M
+-rw------- 1 root root 130K Dec 11 18:09 merges.txt
+-rw------- 1 root root  406 Dec 11 18:09 meta.json
+-rw------- 1 root root 1.1M Dec 11 18:09 tokenizer.json
+-rw------- 1 root root 232K Dec 11 18:09 vocab.json
+[m6] Extracting /content/nano-forge.tar.gz to /content/nano-forge...
+[m6] Installing package & dependencies...
+[m6] Starting 2-epoch SFT...
+[sft] nano-forge-88m-sft-python | device=cuda | dtype=torch.bfloat16 | params=88,099,584 (non-emb=75,516,672) | train=16,414 | val=866 | epochs=2 | steps_per_epoch=513 | total_steps=1026 | warmup_steps=102 | max_lr=3.00e-05 | wd=0.1 | eval_steps=[128, 256, 385, 513, 641, 769, 898, 1026]
+[sft-eval] ep 0.00 | step    0/1026 | val_loss 1.9503 | val_ppl 7.03 | lr 0.00e+00 | vram 1.57GB
+[sft] ep 1/2 (0.00) | step    1/1026 | loss 1.9050 | lr 2.94e-07 | gnorm 8.36 | vram 3.05GB
+[sft] ep 1/2 (0.02) | step   10/1026 | loss 1.7089 | lr 2.94e-06 | gnorm 4.25 | vram 6.56GB
+[sft] ep 1/2 (0.04) | step   20/1026 | loss 1.7453 | lr 5.88e-06 | gnorm 2.63 | vram 6.56GB
+[sft] ep 1/2 (0.06) | step   30/1026 | loss 1.5597 | lr 8.82e-06 | gnorm 2.00 | vram 6.56GB
+[sft] ep 1/2 (0.08) | step   40/1026 | loss 1.3655 | lr 1.18e-05 | gnorm 1.76 | vram 6.56GB
+[sft] ep 1/2 (0.10) | step   50/1026 | loss 1.2607 | lr 1.47e-05 | gnorm 2.14 | vram 6.56GB
+[sft] ep 1/2 (0.12) | step   60/1026 | loss 1.2020 | lr 1.76e-05 | gnorm 1.59 | vram 6.56GB
+[sft] ep 1/2 (0.14) | step   70/1026 | loss 1.0011 | lr 2.06e-05 | gnorm 1.66 | vram 6.75GB
+[sft] ep 1/2 (0.16) | step   80/1026 | loss 1.1719 | lr 2.35e-05 | gnorm 1.57 | vram 6.75GB
+[sft] ep 1/2 (0.18) | step   90/1026 | loss 1.0363 | lr 2.65e-05 | gnorm 1.63 | vram 6.75GB
+[sft] ep 1/2 (0.19) | step  100/1026 | loss 1.1273 | lr 2.94e-05 | gnorm 1.55 | vram 6.75GB
+[sft] ep 1/2 (0.21) | step  110/1026 | loss 1.1801 | lr 3.00e-05 | gnorm 1.73 | vram 6.75GB
+[sft] ep 1/2 (0.23) | step  120/1026 | loss 1.0691 | lr 3.00e-05 | gnorm 1.69 | vram 6.75GB
+[sft-ckpt] New best val_loss=1.1025 -> /content/drive/MyDrive/nano-forge/runs/sft_python/best.pt
+[sft-eval] ep 0.25 | step  128/1026 | train_loss 1.3100 | val_loss 1.1025 | val_ppl 3.01 | lr 2.99e-05 | vram 6.75GB
+[sft] ep 1/2 (0.25) | step  130/1026 | loss 1.2455 | lr 2.99e-05 | gnorm 1.68 | vram 6.75GB
+[sft] ep 1/2 (0.27) | step  140/1026 | loss 0.9816 | lr 2.99e-05 | gnorm 1.85 | vram 6.75GB
+[sft] ep 1/2 (0.29) | step  150/1026 | loss 1.1213 | lr 2.98e-05 | gnorm 1.78 | vram 6.75GB
+[sft] ep 1/2 (0.31) | step  160/1026 | loss 1.2737 | lr 2.97e-05 | gnorm 1.67 | vram 6.75GB
+[sft] ep 1/2 (0.33) | step  170/1026 | loss 1.2120 | lr 2.96e-05 | gnorm 1.51 | vram 6.94GB
+[sft] ep 1/2 (0.35) | step  180/1026 | loss 1.2528 | lr 2.95e-05 | gnorm 1.75 | vram 7.10GB
+[sft] ep 1/2 (0.37) | step  190/1026 | loss 0.8845 | lr 2.93e-05 | gnorm 1.50 | vram 7.10GB
+[sft] ep 1/2 (0.39) | step  200/1026 | loss 1.0205 | lr 2.92e-05 | gnorm 1.87 | vram 7.10GB
+[sft] ep 1/2 (0.41) | step  210/1026 | loss 0.9941 | lr 2.90e-05 | gnorm 1.41 | vram 7.10GB
+[sft] ep 1/2 (0.43) | step  220/1026 | loss 0.9625 | lr 2.88e-05 | gnorm 1.46 | vram 7.10GB
+[sft] ep 1/2 (0.45) | step  230/1026 | loss 0.9846 | lr 2.86e-05 | gnorm 1.36 | vram 7.10GB
+[sft] ep 1/2 (0.47) | step  240/1026 | loss 1.0392 | lr 2.84e-05 | gnorm 1.50 | vram 7.10GB
+[sft] ep 1/2 (0.49) | step  250/1026 | loss 1.0677 | lr 2.82e-05 | gnorm 1.78 | vram 7.10GB
+[sft-ckpt] New best val_loss=1.0269 -> /content/drive/MyDrive/nano-forge/runs/sft_python/best.pt
+[sft-eval] ep 0.50 | step  256/1026 | train_loss 1.0452 | val_loss 1.0269 | val_ppl 2.79 | lr 2.80e-05 | vram 7.10GB
+[sft] ep 1/2 (0.51) | step  260/1026 | loss 1.0762 | lr 2.79e-05 | gnorm 1.82 | vram 7.10GB
+[sft] ep 1/2 (0.53) | step  270/1026 | loss 0.9872 | lr 2.76e-05 | gnorm 1.67 | vram 7.10GB
+[sft] ep 1/2 (0.55) | step  280/1026 | loss 1.0397 | lr 2.74e-05 | gnorm 1.58 | vram 7.10GB
+[sft] ep 1/2 (0.57) | step  290/1026 | loss 0.9883 | lr 2.71e-05 | gnorm 1.50 | vram 7.10GB
+[sft] ep 1/2 (0.58) | step  300/1026 | loss 1.2379 | lr 2.68e-05 | gnorm 2.00 | vram 7.10GB
+[sft] ep 1/2 (0.60) | step  310/1026 | loss 0.9675 | lr 2.64e-05 | gnorm 1.58 | vram 7.10GB
+[sft] ep 1/2 (0.62) | step  320/1026 | loss 0.7319 | lr 2.61e-05 | gnorm 1.50 | vram 7.10GB
+[sft] ep 1/2 (0.64) | step  330/1026 | loss 0.9146 | lr 2.57e-05 | gnorm 1.61 | vram 7.10GB
+[sft] ep 1/2 (0.66) | step  340/1026 | loss 0.8444 | lr 2.54e-05 | gnorm 1.60 | vram 7.10GB
+[sft] ep 1/2 (0.68) | step  350/1026 | loss 1.0806 | lr 2.50e-05 | gnorm 1.48 | vram 7.10GB
+[sft] ep 1/2 (0.70) | step  360/1026 | loss 0.9820 | lr 2.46e-05 | gnorm 1.52 | vram 7.10GB
+[sft] ep 1/2 (0.72) | step  370/1026 | loss 0.8381 | lr 2.42e-05 | gnorm 1.42 | vram 7.10GB
+[sft] ep 1/2 (0.74) | step  380/1026 | loss 1.0272 | lr 2.38e-05 | gnorm 1.48 | vram 7.10GB
+[sft-ckpt] New best val_loss=0.9898 -> /content/drive/MyDrive/nano-forge/runs/sft_python/best.pt
+[sft-eval] ep 0.75 | step  385/1026 | train_loss 0.9782 | val_loss 0.9898 | val_ppl 2.69 | lr 2.36e-05 | vram 7.10GB
+[sft] ep 1/2 (0.76) | step  390/1026 | loss 1.2628 | lr 2.34e-05 | gnorm 1.84 | vram 7.10GB
+[sft] ep 1/2 (0.78) | step  400/1026 | loss 0.9152 | lr 2.30e-05 | gnorm 1.69 | vram 7.10GB
+[sft] ep 1/2 (0.80) | step  410/1026 | loss 0.9109 | lr 2.25e-05 | gnorm 1.54 | vram 7.10GB
+[sft] ep 1/2 (0.82) | step  420/1026 | loss 0.9214 | lr 2.21e-05 | gnorm 1.68 | vram 7.10GB
+[sft] ep 1/2 (0.84) | step  430/1026 | loss 0.9716 | lr 2.16e-05 | gnorm 1.65 | vram 7.10GB
+[sft] ep 1/2 (0.86) | step  440/1026 | loss 0.8844 | lr 2.12e-05 | gnorm 1.58 | vram 7.10GB
+[sft] ep 1/2 (0.88) | step  450/1026 | loss 0.7962 | lr 2.07e-05 | gnorm 1.61 | vram 7.10GB
+[sft] ep 1/2 (0.90) | step  460/1026 | loss 0.9373 | lr 2.02e-05 | gnorm 1.63 | vram 7.10GB
+[sft] ep 1/2 (0.92) | step  470/1026 | loss 0.8600 | lr 1.98e-05 | gnorm 1.61 | vram 7.10GB
+[sft] ep 1/2 (0.94) | step  480/1026 | loss 0.8142 | lr 1.93e-05 | gnorm 1.55 | vram 7.10GB
+[sft] ep 1/2 (0.96) | step  490/1026 | loss 0.8699 | lr 1.88e-05 | gnorm 1.58 | vram 7.10GB
+[sft] ep 1/2 (0.97) | step  500/1026 | loss 0.8343 | lr 1.83e-05 | gnorm 1.73 | vram 7.10GB
+[sft] ep 1/2 (0.99) | step  510/1026 | loss 0.9636 | lr 1.78e-05 | gnorm 1.43 | vram 7.10GB
+[sft-ckpt] New best val_loss=0.9677 -> /content/drive/MyDrive/nano-forge/runs/sft_python/best.pt
+[sft-eval] ep 1.00 | step  513/1026 | train_loss 0.9390 | val_loss 0.9677 | val_ppl 2.63 | lr 1.76e-05 | vram 7.10GB
+[sft] ep 2/2 (1.01) | step  520/1026 | loss 0.8268 | lr 1.73e-05 | gnorm 1.41 | vram 7.10GB
+[sft] ep 2/2 (1.03) | step  530/1026 | loss 0.7121 | lr 1.68e-05 | gnorm 1.78 | vram 7.10GB
+[sft] ep 2/2 (1.05) | step  540/1026 | loss 0.8715 | lr 1.63e-05 | gnorm 1.36 | vram 7.10GB
+[sft] ep 2/2 (1.07) | step  550/1026 | loss 0.8875 | lr 1.58e-05 | gnorm 1.59 | vram 7.10GB
+[sft] ep 2/2 (1.09) | step  560/1026 | loss 0.7911 | lr 1.53e-05 | gnorm 1.45 | vram 7.10GB
+[sft] ep 2/2 (1.11) | step  570/1026 | loss 0.7381 | lr 1.47e-05 | gnorm 1.67 | vram 7.10GB
+[sft] ep 2/2 (1.13) | step  580/1026 | loss 0.7603 | lr 1.42e-05 | gnorm 1.45 | vram 7.10GB
+[sft] ep 2/2 (1.15) | step  590/1026 | loss 0.6990 | lr 1.37e-05 | gnorm 1.63 | vram 7.10GB
+[sft] ep 2/2 (1.17) | step  600/1026 | loss 0.8056 | lr 1.32e-05 | gnorm 1.50 | vram 7.10GB
+[sft] ep 2/2 (1.19) | step  610/1026 | loss 0.9738 | lr 1.27e-05 | gnorm 1.42 | vram 7.10GB
+[sft] ep 2/2 (1.21) | step  620/1026 | loss 0.8390 | lr 1.22e-05 | gnorm 1.29 | vram 7.10GB
+[sft] ep 2/2 (1.23) | step  630/1026 | loss 0.8574 | lr 1.17e-05 | gnorm 1.48 | vram 7.10GB
+[sft] ep 2/2 (1.25) | step  640/1026 | loss 0.7845 | lr 1.12e-05 | gnorm 1.49 | vram 7.10GB
+[sft-ckpt] New best val_loss=0.9564 -> /content/drive/MyDrive/nano-forge/runs/sft_python/best.pt
+[sft-eval] ep 1.25 | step  641/1026 | train_loss 0.8192 | val_loss 0.9564 | val_ppl 2.60 | lr 1.12e-05 | vram 7.10GB
+[sft] ep 2/2 (1.27) | step  650/1026 | loss 0.7686 | lr 1.07e-05 | gnorm 1.40 | vram 7.10GB
+[sft] ep 2/2 (1.29) | step  660/1026 | loss 0.9780 | lr 1.02e-05 | gnorm 1.45 | vram 7.10GB
+[sft] ep 2/2 (1.31) | step  670/1026 | loss 0.6712 | lr 9.76e-06 | gnorm 1.34 | vram 7.10GB
+[sft] ep 2/2 (1.33) | step  680/1026 | loss 0.8156 | lr 9.28e-06 | gnorm 1.68 | vram 7.11GB
+[sft] ep 2/2 (1.34) | step  690/1026 | loss 0.7381 | lr 8.82e-06 | gnorm 1.49 | vram 7.11GB
+[sft] ep 2/2 (1.36) | step  700/1026 | loss 0.7577 | lr 8.35e-06 | gnorm 1.36 | vram 7.11GB
+[sft] ep 2/2 (1.38) | step  710/1026 | loss 0.7544 | lr 7.90e-06 | gnorm 1.39 | vram 7.11GB
+[sft] ep 2/2 (1.40) | step  720/1026 | loss 0.8196 | lr 7.46e-06 | gnorm 1.39 | vram 7.11GB
+[sft] ep 2/2 (1.42) | step  730/1026 | loss 0.9337 | lr 7.02e-06 | gnorm 1.51 | vram 7.11GB
+[sft] ep 2/2 (1.44) | step  740/1026 | loss 0.8400 | lr 6.59e-06 | gnorm 1.33 | vram 7.11GB
+[sft] ep 2/2 (1.46) | step  750/1026 | loss 0.7559 | lr 6.17e-06 | gnorm 1.50 | vram 7.11GB
+[sft] ep 2/2 (1.48) | step  760/1026 | loss 0.7549 | lr 5.77e-06 | gnorm 1.38 | vram 7.11GB
+[sft-ckpt] New best val_loss=0.9495 -> /content/drive/MyDrive/nano-forge/runs/sft_python/best.pt
+[sft-eval] ep 1.50 | step  769/1026 | train_loss 0.8091 | val_loss 0.9495 | val_ppl 2.58 | lr 5.41e-06 | vram 7.11GB
+[sft] ep 2/2 (1.50) | step  770/1026 | loss 0.7652 | lr 5.37e-06 | gnorm 1.29 | vram 7.11GB
+[sft] ep 2/2 (1.52) | step  780/1026 | loss 0.8133 | lr 4.99e-06 | gnorm 1.37 | vram 7.11GB
+[sft] ep 2/2 (1.54) | step  790/1026 | loss 1.0075 | lr 4.61e-06 | gnorm 1.45 | vram 7.11GB
+[sft] ep 2/2 (1.56) | step  800/1026 | loss 0.8317 | lr 4.25e-06 | gnorm 1.48 | vram 7.11GB
+[sft] ep 2/2 (1.58) | step  810/1026 | loss 0.7662 | lr 3.90e-06 | gnorm 1.41 | vram 7.11GB
+[sft] ep 2/2 (1.60) | step  820/1026 | loss 0.7416 | lr 3.56e-06 | gnorm 1.32 | vram 7.11GB
+[sft] ep 2/2 (1.62) | step  830/1026 | loss 0.8194 | lr 3.24e-06 | gnorm 1.64 | vram 7.11GB
+[sft] ep 2/2 (1.64) | step  840/1026 | loss 0.5520 | lr 2.93e-06 | gnorm 1.47 | vram 7.11GB
+[sft] ep 2/2 (1.66) | step  850/1026 | loss 0.9119 | lr 2.64e-06 | gnorm 1.50 | vram 7.11GB
+[sft] ep 2/2 (1.68) | step  860/1026 | loss 0.7787 | lr 2.35e-06 | gnorm 1.50 | vram 7.11GB
+[sft] ep 2/2 (1.70) | step  870/1026 | loss 0.8153 | lr 2.09e-06 | gnorm 1.44 | vram 7.11GB
+[sft] ep 2/2 (1.72) | step  880/1026 | loss 0.6090 | lr 1.83e-06 | gnorm 1.32 | vram 7.11GB
+[sft] ep 2/2 (1.73) | step  890/1026 | loss 0.8356 | lr 1.60e-06 | gnorm 1.18 | vram 7.11GB
+[sft-ckpt] New best val_loss=0.9447 -> /content/drive/MyDrive/nano-forge/runs/sft_python/best.pt
+[sft-eval] ep 1.75 | step  898/1026 | train_loss 0.7939 | val_loss 0.9447 | val_ppl 2.57 | lr 1.42e-06 | vram 7.11GB
+[sft] ep 2/2 (1.75) | step  900/1026 | loss 0.9260 | lr 1.38e-06 | gnorm 1.49 | vram 7.11GB
+[sft] ep 2/2 (1.77) | step  910/1026 | loss 0.6251 | lr 1.17e-06 | gnorm 1.50 | vram 7.11GB
+[sft] ep 2/2 (1.79) | step  920/1026 | loss 0.7621 | lr 9.82e-07 | gnorm 1.33 | vram 7.11GB
+[sft] ep 2/2 (1.81) | step  930/1026 | loss 0.8354 | lr 8.08e-07 | gnorm 1.41 | vram 7.11GB
+[sft] ep 2/2 (1.83) | step  940/1026 | loss 0.8697 | lr 6.51e-07 | gnorm 1.65 | vram 7.11GB
+[sft] ep 2/2 (1.85) | step  950/1026 | loss 0.7345 | lr 5.11e-07 | gnorm 1.27 | vram 7.11GB
+[sft] ep 2/2 (1.87) | step  960/1026 | loss 1.0379 | lr 3.88e-07 | gnorm 1.68 | vram 7.11GB
+[sft] ep 2/2 (1.89) | step  970/1026 | loss 0.8822 | lr 2.81e-07 | gnorm 1.59 | vram 7.11GB
+[sft] ep 2/2 (1.91) | step  980/1026 | loss 0.7970 | lr 1.91e-07 | gnorm 1.49 | vram 7.11GB
+[sft] ep 2/2 (1.93) | step  990/1026 | loss 0.7078 | lr 1.19e-07 | gnorm 1.47 | vram 7.11GB
+[sft] ep 2/2 (1.95) | step 1000/1026 | loss 0.8082 | lr 6.32e-08 | gnorm 1.69 | vram 7.11GB
+[sft] ep 2/2 (1.97) | step 1010/1026 | loss 0.7573 | lr 2.50e-08 | gnorm 1.25 | vram 7.11GB
+[sft] ep 2/2 (1.99) | step 1020/1026 | loss 0.7405 | lr 4.25e-09 | gnorm 1.40 | vram 7.11GB
+[sft] ep 2/2 (2.00) | step 1026/1026 | loss 0.8694 | lr 8.67e-11 | gnorm 1.50 | vram 7.11GB
+[sft-ckpt] New best val_loss=0.9438 -> /content/drive/MyDrive/nano-forge/runs/sft_python/best.pt
+[sft-eval] ep 2.00 | step 1026/1026 | train_loss 0.8000 | val_loss 0.9438 | val_ppl 2.57 | lr 8.67e-11 | vram 7.11GB
+[sft] Complete. Best: /content/drive/MyDrive/nano-forge/runs/sft_python/best.pt | Final: /content/drive/MyDrive/nano-forge/runs/sft_python/final.pt
+[m6] Running qualitative Base vs SFT comparison...
+# Qualitative Base (step_006870.pt) vs SFT (best.pt) Comparison
+
+## Prompt 1
+Instruction: Write a Python function `is_palindrome(s)` that returns True if string `s` is a palindrome (ignoring case and spaces), and False otherwise.
+
+### Base (step_006870.pt) | tokens=160 | stop=max_new_tokens
+Write a Python function `is_palindrome(s)` that returns True if string `s` is a palindrome (ignoring case and spaces), and False otherwise.ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+ABIC
+
+### SFT (best.pt) | tokens=36 | stop=<|end_turn|>
+def is_palindrome(s):
+    if len(s) == 0:
+        return False
+    else:
+        return s[0] == s[1]
+
+========================================================================
+
+## Prompt 2
+Instruction: Write a Python function `fibonacci(n)` that returns a list of the first `n` Fibonacci numbers.
+
+### Base (step_006870.pt) | tokens=160 | stop=max_new_tokens
+Write a Python function `fibonacci(n)` that returns a list of the first `n` Fibonacci numbers.ABIC
+ABIC is a function of the `n` Fibonacci numbers.ABIC is a function of the `n` Fibonacci numbers.ABIC is a function of the `n` Fibonacci numbers.ABIC is a function of the `n` Fibonacci numbers.ABIC is a function of the `n` Fibonacci numbers.ABS
+ABS is a function of the `n` Fibonacci numbers.ABS is a function of the `n` Fibonacci numbers.ABS is a function of the `n` F
+
+### SFT (best.pt) | tokens=41 | stop=<|end_turn|>
+def fibonacci(n):
+    if n == 0:
+        return []
+    else:
+        return [fibonacci(n-1) for n in range(n+1)]
+
+========================================================================
+
+## Prompt 3
+Instruction: Write a Python function `binary_search(nums, target)` that returns the index of `target` in sorted list `nums`, or -1 if not found.
+
+### Base (step_006870.pt) | tokens=160 | stop=max_new_tokens
+Write a Python function `binary_search(nums, target, nums)` that returns the index of `nums` in sorted list `nums`, or -1 if not found.ABIC
+inessesWrite a Python function `binary_search(nums, target, nums)` that returns the index of `nums` in sorted list `nums`, or -1 if not found.ABIC
+inessesWrite a Python function `binary_search(nums, target, nums)` that returns the index of `nums` in sorted list `nums`, or -1 if not found.ABIC
+inessesWrite a Python function `binary_search(nums, target, nums)` that returns the index of `nums` in sorted list `nums`, or -
+
+### SFT (best.pt) | tokens=89 | stop=<|end_turn|>
+def binary_search(nums, target):
+    if len(nums) == 0:
+        return -1
+    else:
+        return nums[int(len(nums) / len(nums))] + nums[int(len(nums) / len(nums))]
+
+nums = [1, 2, 3, 4, 5]
+target = 10
+
+binary_search(nums, target)
+
+========================================================================
+

@@ -1,0 +1,14 @@
+{
+  "pattern": "(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\\r\\n\\p{L}\\p{N}]?\\p{L}+|\\p{N}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+",
+  "special_tokens": {
+    "<|endoftext|>": 16376,
+    "<|pad|>": 16377,
+    "<|system|>": 16378,
+    "<|user|>": 16379,
+    "<|assistant|>": 16380,
+    "<|end_turn|>": 16381,
+    "<|reserved_0|>": 16382,
+    "<|reserved_1|>": 16383
+  },
+  "vocab_size": 16384
+}
