@@ -1,0 +1,88 @@
+[pretrain] nano-forge-88m-ablation-learned-pos | device=cuda | dtype=torch.bfloat16 | params=88,886,016 (non-emb=75,516,672)
+[pretrain] Compiling model with torch.compile()...
+step     1/1145 (  0.1%) | tok     0.3M | loss 9.8539 | lr 1.71e-06 | gnorm 8.28 | 7,131 tok/s | MFU 1.0% | VRAM 14.15GB | ETA --
+step    25/1145 (  2.2%) | tok     6.6M | loss 8.5959 | lr 4.29e-05 | gnorm 1.51 | 250,083 tok/s | MFU 36.3% | VRAM 14.82GB | ETA 19.6m
+step    50/1145 (  4.4%) | tok    13.1M | loss 7.4602 | lr 8.57e-05 | gnorm 1.54 | 248,790 tok/s | MFU 36.1% | VRAM 14.82GB | ETA 19.2m
+step    75/1145 (  6.6%) | tok    19.7M | loss 6.8205 | lr 1.29e-04 | gnorm 1.63 | 248,286 tok/s | MFU 36.1% | VRAM 14.82GB | ETA 18.8m
+step   100/1145 (  8.7%) | tok    26.2M | loss 6.3173 | lr 1.71e-04 | gnorm 1.71 | 247,995 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 18.4m
+step   125/1145 ( 10.9%) | tok    32.8M | loss 6.0880 | lr 2.14e-04 | gnorm 1.51 | 247,956 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 17.9m
+step   150/1145 ( 13.1%) | tok    39.3M | loss 5.7653 | lr 2.57e-04 | gnorm 1.41 | 247,936 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 17.5m
+step   175/1145 ( 15.3%) | tok    45.9M | loss 5.4293 | lr 3.00e-04 | gnorm 1.40 | 247,906 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 17.1m
+step   200/1145 ( 17.5%) | tok    52.4M | loss 5.2156 | lr 3.43e-04 | gnorm 1.18 | 247,957 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 16.6m
+step   225/1145 ( 19.7%) | tok    59.0M | loss 5.0917 | lr 3.86e-04 | gnorm 1.52 | 247,984 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 16.2m
+step   250/1145 ( 21.8%) | tok    65.5M | loss 4.8089 | lr 4.29e-04 | gnorm 1.66 | 248,022 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 15.8m
+[eval] step   250 | val_loss 4.7847 | val_ppl 119.66 | best 4.7847
+
+--- Qualitative Samples @ Step 250 ---
+def binary_search(nums: list[int], target: int) -> int:\n     return False\n\n    def __init__(self):\n        """\n        Returns the value of the value.\n\n        :param value: The value of the value of the value of the value\n        :param value of the value of the value of
+# Compute Fibonacci numbers iteratively\ndef fibonacci(n: int) -> list[int]:\n    if not in range(0):\n        return False\n\ndef _get_1():\n    """Return the given.\n\n    :param str\n        :param str\n        :param str\n        :param str\n        :param str
+---------------------------------------
+
+step   275/1145 ( 24.0%) | tok    72.1M | loss 4.6662 | lr 4.71e-04 | gnorm 1.43 | 248,258 tok/s | MFU 36.1% | VRAM 14.82GB | ETA 16.1m
+step   300/1145 ( 26.2%) | tok    78.6M | loss 4.5070 | lr 5.14e-04 | gnorm 1.25 | 248,011 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 15.6m
+step   325/1145 ( 28.4%) | tok    85.2M | loss 4.4051 | lr 5.57e-04 | gnorm 0.94 | 248,052 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 15.1m
+step   350/1145 ( 30.6%) | tok    91.8M | loss 4.2535 | lr 6.00e-04 | gnorm 1.09 | 248,013 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 14.6m
+step   375/1145 ( 32.8%) | tok    98.3M | loss 3.9531 | lr 6.00e-04 | gnorm 1.14 | 248,111 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 14.1m
+step   400/1145 ( 34.9%) | tok   104.9M | loss 3.7331 | lr 6.00e-04 | gnorm 1.11 | 248,049 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 13.6m
+step   425/1145 ( 37.1%) | tok   111.4M | loss 3.4873 | lr 6.00e-04 | gnorm 1.79 | 248,051 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 13.1m
+step   450/1145 ( 39.3%) | tok   118.0M | loss 3.3456 | lr 6.00e-04 | gnorm 1.22 | 248,037 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 12.6m
+step   475/1145 ( 41.5%) | tok   124.5M | loss 3.3791 | lr 6.00e-04 | gnorm 1.07 | 247,973 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 12.2m
+step   500/1145 ( 43.7%) | tok   131.1M | loss 3.0617 | lr 5.99e-04 | gnorm 0.81 | 248,048 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 11.7m
+[eval] step   500 | val_loss 3.0694 | val_ppl 21.53 | best 3.0694
+
+--- Qualitative Samples @ Step 500 ---
+def binary_search(nums: list[int], target: int) -> int:\n     description:\n     - The number of the output of the output of the output of the output of the output of the output of the output of the output of the output of the output of the output of the output of the output of the
+# Compute Fibonacci numbers iteratively\ndef fibonacci(n: int) -> list[int]:\n    return fibonacci(n, 1) + 1\ndef fibonacci(n: int) -> str:\n    return fibonacci(n, 1) + 1\ndef fibonacci(n
+---------------------------------------
+
+[ckpt] Saved /content/drive/MyDrive/nano-forge/runs/ablation_learned_pos/latest.pt
+step   525/1145 ( 45.9%) | tok   137.6M | loss 3.1416 | lr 5.99e-04 | gnorm 0.98 | 247,735 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 11.6m
+step   550/1145 ( 48.0%) | tok   144.2M | loss 2.9435 | lr 5.99e-04 | gnorm 0.75 | 247,672 tok/s | MFU 36.0% | VRAM 14.82GB | ETA 11.1m
+step   575/1145 ( 50.2%) | tok   150.7M | loss 2.9352 | lr 5.98e-04 | gnorm 0.72 | 247,541 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 10.6m
+step   600/1145 ( 52.4%) | tok   157.3M | loss 2.9211 | lr 5.98e-04 | gnorm 0.79 | 247,368 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 10.1m
+step   625/1145 ( 54.6%) | tok   163.8M | loss 2.8842 | lr 5.98e-04 | gnorm 1.23 | 247,333 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 9.6m
+step   650/1145 ( 56.8%) | tok   170.4M | loss 2.9026 | lr 5.97e-04 | gnorm 0.61 | 247,264 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 9.1m
+step   675/1145 ( 59.0%) | tok   176.9M | loss 2.8240 | lr 5.97e-04 | gnorm 0.80 | 247,147 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 8.7m
+step   700/1145 ( 61.1%) | tok   183.5M | loss 2.7271 | lr 5.96e-04 | gnorm 0.55 | 247,108 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 8.2m
+step   725/1145 ( 63.3%) | tok   190.1M | loss 2.6538 | lr 5.96e-04 | gnorm 0.68 | 247,053 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 7.7m
+step   750/1145 ( 65.5%) | tok   196.6M | loss 2.7035 | lr 5.95e-04 | gnorm 0.55 | 247,047 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 7.3m
+[eval] step   750 | val_loss 2.6540 | val_ppl 14.21 | best 2.6540
+
+--- Qualitative Samples @ Step 750 ---
+def binary_search(nums: list[int], target: int) -> int:\n     return int(nums, target)\n     else:\n     return int(nums, target)\n    \n\ndef get_structured_structured_structured_structured_structured_structured_structured_structured_struct
+# Compute Fibonacci numbers iteratively\ndef fibonacci(n: int) -> list[int]:\n    return fibonacci(n, n)\n\ndef fibonacci(n: int) -> list[int]:\n    return fibonacci(n, n)\n\ndef fibonacci(n: int) -> list[int]:\n
+---------------------------------------
+
+step   775/1145 ( 67.7%) | tok   203.2M | loss 2.7202 | lr 5.94e-04 | gnorm 0.54 | 247,172 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 6.9m
+step   800/1145 ( 69.9%) | tok   209.7M | loss 2.6075 | lr 5.94e-04 | gnorm 0.52 | 246,969 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 6.4m
+step   825/1145 ( 72.1%) | tok   216.3M | loss 2.5598 | lr 5.93e-04 | gnorm 0.57 | 246,762 tok/s | MFU 35.8% | VRAM 14.82GB | ETA 6.0m
+step   850/1145 ( 74.2%) | tok   222.8M | loss 2.6461 | lr 5.92e-04 | gnorm 0.47 | 246,735 tok/s | MFU 35.8% | VRAM 14.82GB | ETA 5.5m
+step   875/1145 ( 76.4%) | tok   229.4M | loss 2.5523 | lr 5.91e-04 | gnorm 0.51 | 246,722 tok/s | MFU 35.8% | VRAM 14.82GB | ETA 5.0m
+step   900/1145 ( 78.6%) | tok   235.9M | loss 2.4957 | lr 5.91e-04 | gnorm 0.45 | 246,864 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 4.5m
+step   925/1145 ( 80.8%) | tok   242.5M | loss 2.5682 | lr 5.90e-04 | gnorm 0.58 | 246,835 tok/s | MFU 35.8% | VRAM 14.82GB | ETA 4.1m
+step   950/1145 ( 83.0%) | tok   249.0M | loss 2.5296 | lr 5.89e-04 | gnorm 0.48 | 246,925 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 3.6m
+step   975/1145 ( 85.2%) | tok   255.6M | loss 2.6134 | lr 5.88e-04 | gnorm 0.46 | 246,936 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 3.1m
+step  1000/1145 ( 87.3%) | tok   262.1M | loss 2.6188 | lr 5.87e-04 | gnorm 0.48 | 246,923 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 2.7m
+[eval] step  1000 | val_loss 2.4903 | val_ppl 12.07 | best 2.4903
+
+--- Qualitative Samples @ Step 1000 ---
+def binary_search(nums: list[int], target: int) -> int:\n     return target\n     return target\n    \n\ndef get_target_list():\n    return [int, target, target, target, target]\n\ndef get_target_list():\n    return [int, target, target, target, target]\n\ndef get_target
+# Compute Fibonacci numbers iteratively\ndef fibonacci(n: int) -> list[int]:\n    """Compute fibonacci numbers iteratively"""\n    if n == 0:\n        return [int(n) for n in range(n)]\n    else:\n        return [int(n) for n in range(n)]\n    return
+---------------------------------------
+
+[ckpt] Saved /content/drive/MyDrive/nano-forge/runs/ablation_learned_pos/latest.pt
+step  1025/1145 ( 89.5%) | tok   268.7M | loss 2.3683 | lr 5.86e-04 | gnorm 0.44 | 247,336 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 2.2m
+step  1050/1145 ( 91.7%) | tok   275.3M | loss 2.5458 | lr 5.85e-04 | gnorm 0.38 | 247,426 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 1.8m
+step  1075/1145 ( 93.9%) | tok   281.8M | loss 2.5192 | lr 5.84e-04 | gnorm 0.50 | 247,424 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 1.3m
+step  1100/1145 ( 96.1%) | tok   288.4M | loss 2.4527 | lr 5.83e-04 | gnorm 0.43 | 247,344 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 0.8m
+step  1125/1145 ( 98.3%) | tok   294.9M | loss 2.4963 | lr 5.81e-04 | gnorm 0.40 | 247,269 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 0.4m
+step  1145/1145 (100.0%) | tok   300.2M | loss 2.4158 | lr 5.80e-04 | gnorm 0.40 | 247,197 tok/s | MFU 35.9% | VRAM 14.82GB | ETA 0.0m
+[eval] step  1145 | val_loss 2.4292 | val_ppl 11.35 | best 2.4292
+
+--- Qualitative Samples @ Step 1145 ---
+def binary_search(nums: list[int], target: int) -> int:\n     return int(nums[0])\n    \n    return int(nums[0])\n    \ndef binary_search(nums: list[int], target: int) -> int:\n     return int(nums[0])\n    \ndef binary_search(nums
+# Compute Fibonacci numbers iteratively\ndef fibonacci(n: int) -> list[int]:\n    return [int(n) for n in range(n)]\n\ndef fibonacci(n: int) -> list[int]:\n    return [int(n) for n in range(n)]\n\ndef fibonacci(n: int) ->
+---------------------------------------
+
+[ckpt] Saved /content/drive/MyDrive/nano-forge/runs/ablation_learned_pos/latest.pt
+[ckpt] Saved /content/drive/MyDrive/nano-forge/runs/ablation_learned_pos/step_001145.pt
