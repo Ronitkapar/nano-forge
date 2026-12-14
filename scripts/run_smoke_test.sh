@@ -46,7 +46,7 @@ python -m nanoforge.train.sft \
 
 echo "[5/5] Testing autoregressive generation with KV cache..."
 python -m nanoforge.model.generate \
-    --checkpoint runs/debug_sft/best_sft.pt \
+    --checkpoint runs/debug_sft/best.pt \
     --tokenizer-dir artifacts/debug_tokenizer \
     --prompt "Write a Python function to reverse a string." \
     --chat \

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
 
 from nanoforge.tokenizer.bpe import PYTHON_BPE_PATTERN, ByteLevelBPE, FastBPETokenizer
 from nanoforge.tokenizer.special_tokens import SPECIAL_TOKENS

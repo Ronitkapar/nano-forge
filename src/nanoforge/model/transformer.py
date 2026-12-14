@@ -4,8 +4,8 @@ import inspect
 import math
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 from nanoforge.config import ModelConfig
 from nanoforge.model.attention import CausalSelfAttention, KVCache
@@ -145,7 +145,7 @@ class NanoForgeLM(nn.Module):
         kv_cache: KVCache | None = None,
         start_pos: int = 0,
     ) -> tuple[torch.Tensor, torch.Tensor | None]:
-        bsz, seq_len = input_ids.shape
+        _bsz, seq_len = input_ids.shape
         x = self.tok_emb(input_ids)
 
         cos = sin = None

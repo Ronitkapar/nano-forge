@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import itertools
 import json
 import re
 from collections import Counter
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Literal
 
 import regex
 
@@ -50,7 +52,7 @@ def _get_pair_counts(word_freqs: dict[tuple[str, ...], int]) -> Counter[tuple[st
     for symbols, freq in word_freqs.items():
         if len(symbols) < 2:
             continue
-        for a, b in zip(symbols, symbols[1:]):
+        for a, b in itertools.pairwise(symbols):
             pairs[(a, b)] += freq
     return pairs
 
@@ -111,7 +113,7 @@ class ByteLevelBPE:
             self.id_to_token[idx] = tok
         if self.special_tokens:
             escaped = sorted(
-                (re.escape(tok) for tok in self.special_tokens.keys()),
+                (re.escape(tok) for tok in self.special_tokens),
                 key=len,
                 reverse=True,
             )
@@ -135,7 +137,7 @@ class ByteLevelBPE:
         texts: Iterable[str],
         vocab_size: int = 16384,
         reserve_special_tokens: bool = True,
-    ) -> "ByteLevelBPE":
+    ) -> ByteLevelBPE:
         """Train byte-level BPE merges from scratch in pure Python."""
         special_map = build_special_token_map(vocab_size) if reserve_special_tokens else {}
         num_special = len(special_map)
@@ -290,7 +292,7 @@ class ByteLevelBPE:
         )
 
     @classmethod
-    def load(cls, load_dir: str | Path) -> "ByteLevelBPE":
+    def load(cls, load_dir: str | Path) -> ByteLevelBPE:
         d = Path(load_dir)
         vocab = json.loads((d / "vocab.json").read_text(encoding="utf-8"))
         merges: list[tuple[str, str]] = []

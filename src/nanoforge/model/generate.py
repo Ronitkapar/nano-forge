@@ -157,13 +157,19 @@ def generate_tokens(
 def load_model_from_checkpoint(
     checkpoint_path: str,
     device: str | torch.device = "cpu",
+    dtype: torch.dtype | None = None,
 ) -> NanoForgeLM:
-    ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     model_cfg = ModelConfig(**ckpt["model_config"])
-    model = NanoForgeLM(model_cfg).to(device)
+    model = NanoForgeLM(model_cfg)
     state_dict = ckpt["model_state_dict"]
     cleaned = {k.replace("_orig_mod.", ""): v for k, v in state_dict.items()}
     model.load_state_dict(cleaned, strict=True)
+    del ckpt, state_dict, cleaned
+    if dtype is not None:
+        model = model.to(device=device, dtype=dtype)
+    else:
+        model = model.to(device=device)
     model.eval()
     return model
 

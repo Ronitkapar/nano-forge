@@ -5,8 +5,8 @@ from nanoforge.model.rope import RotaryEmbedding, apply_rotary_emb
 from nanoforge.model.transformer import NanoForgeLM, RMSNorm, TransformerBlock
 
 __all__ = [
-    "CausalSelfAttention",
     "GELUMLP",
+    "CausalSelfAttention",
     "GenerationConfig",
     "KVCache",
     "NanoForgeLM",

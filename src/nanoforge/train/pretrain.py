@@ -292,8 +292,7 @@ def pretrain(cfg: ExperimentConfig, resume_path: str | None = None) -> Path:
                 val_loss, val_ppl = evaluate_validation(
                     raw_model, val_loader, tcfg.eval_batches, device, amp_ctx
                 )
-                if val_loss < best_val_loss:
-                    best_val_loss = val_loss
+                best_val_loss = min(best_val_loss, val_loss)
                 eval_rec = {
                     "type": "eval",
                     "step": step,
