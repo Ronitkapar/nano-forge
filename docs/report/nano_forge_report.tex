@@ -1,0 +1,961 @@
+% !TEX program = xelatex
+% nano-forge Complete Technical Report
+\documentclass[10.5pt,a4paper]{article}
+
+% === PACKAGES ===
+\usepackage[margin=0.82in,top=0.85in,bottom=0.85in]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{hyperref}
+
+% === COLOR PALETTE ===
+\definecolor{primary}{RGB}{0,82,147}        % Deep Navy Accent
+\definecolor{secondary}{RGB}{30,41,59}     % Slate Dark Text
+\definecolor{muted}{RGB}{100,116,139}      % Muted Slate
+\definecolor{tealacc}{RGB}{15,118,110}     % Teal Highlight
+\definecolor{amberacc}{RGB}{180,83,9}      % Amber Highlight
+\definecolor{crimson}{RGB}{185,28,28}      % Red Alert
+\definecolor{codebg}{RGB}{248,250,252}     % Subtle Code Background
+\definecolor{codeborder}{RGB}{203,213,225} % Border Gray
+\definecolor{boxbg}{RGB}{239,246,255}      % Light Blue Callout Fill
+\definecolor{boxborder}{RGB}{147,197,253}  % Light Blue Callout Border
+\definecolor{warnbg}{RGB}{255,251,235}     % Warm Callout Fill
+\definecolor{warnborder}{RGB}{253,230,138} % Warm Callout Border
+
+% === TYPOGRAPHY & SPACING ===
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.48em}
+\renewcommand{\arraystretch}{1.18}
+\setlist[itemize]{leftmargin=1.35em,itemsep=0.22em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.55em,itemsep=0.25em,topsep=0.25em}
+\captionsetup{font={small},labelfont={bf,color=primary},skip=6pt}
+
+% === CALLOUT BOXES ===
+\newtcolorbox{simplewords}[1][In Simple Words]{
+  enhanced,
+  breakable,
+  colback=boxbg,
+  colframe=primary,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title=#1,
+  boxrule=0.7pt,
+  leftrule=3.2pt,
+  arc=3pt,
+  top=6pt,
+  bottom=6pt,
+  left=9pt,
+  right=9pt,
+  before skip=7pt,
+  after skip=7pt,
+  fontupper=\small\color{secondary}
+}
+
+\newtcolorbox{techbox}[1][Key Engineering Takeaway]{
+  enhanced,
+  breakable,
+  colback=warnbg,
+  colframe=amberacc,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title=#1,
+  boxrule=0.7pt,
+  leftrule=3.2pt,
+  arc=3pt,
+  top=6pt,
+  bottom=6pt,
+  left=9pt,
+  right=9pt,
+  before skip=7pt,
+  after skip=7pt,
+  fontupper=\small\color{secondary}
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% === CODE LISTINGS ===
+\lstset{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    breakatwhitespace=false,
+    captionpos=b,
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{codeborder},
+    xleftmargin=0.4em,
+    xrightmargin=0.4em,
+    numbers=left,
+    numberstyle=\tiny\color{muted},
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    keepspaces=true,
+}
+
+% === HEADERS & FOOTERS ===
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{nano-forge: End-to-End 88.1M LLM Engineering Report}}
+\fancyhead[R]{\small\textcolor{muted}{Technical Architecture \& Empirical Analysis}}
+\fancyfoot[C]{\small\textcolor{muted}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% === SECTION FORMATTING ===
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{0.75em}{}[\vspace{-0.4em}\color{codeborder}\rule{\textwidth}{0.6pt}]
+\titleformat{\subsection}{\large\bfseries\color{primary!85!black}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{tealacc}}{\thesubsubsection}{0.55em}{}
+
+% === HYPERLINKS ===
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=primary,
+    citecolor=primary,
+    pdftitle={nano-forge Technical Report},
+    pdfauthor={nano-forge ML Engineering}
+}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE PAGE
+% ==============================================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+    \vspace*{0.8cm}
+
+    {\small\bfseries\color{tealacc}\MakeUppercase{Technical Engineering Report \& First-Principles Guide}\par}
+    \vspace{0.35cm}
+    {\Huge\bfseries\color{primary} nano-forge: Building an 88.1M-Parameter Code Language Model from Scratch\par}
+    \vspace{0.45cm}
+    {\Large\color{secondary!85} From Raw Text Streams and Custom Byte-Level BPE to Pretraining, Controlled Ablations, Instruction Fine-Tuning, and KV-Cache Profiling\par}
+
+    \vspace{0.8cm}
+    {\color{primary}\rule{\textwidth}{1.5pt}}
+    \vspace{0.65cm}
+
+    \begin{tabular}{@{}L{4.2cm}L{11.4cm}@{}}
+        \textbf{Model Family:} & \texttt{nano-forge-88m} (\texttt{88,099,584} total / \texttt{75,516,672} non-embedding parameters) \\
+        \textbf{Core Architecture:} & 12-layer Decoder-Only Transformer (RoPE, 3:1 GQA, SwiGLU, Pre-Norm RMSNorm, Tied Embeddings, Preallocated KV Cache) \\
+        \textbf{Tokenizer:} & Custom 16,384-vocab Byte-Level BPE (\texttt{PYTHON\_BPE\_PATTERN}, 8 special tokens, \texttt{3.785} bytes/token) \\
+        \textbf{Pretraining Corpus:} & \texttt{1.80B} training tokens (\texttt{70\%} Python code + \texttt{30\%} educational prose) + \texttt{20M} strict holdout validation tokens \\
+        \textbf{Post-Training:} & 2-epoch AST-verified Python Supervised Fine-Tuning (\texttt{16,414} train / \texttt{866} validation conversations) \\
+        \textbf{Verification Suite:} & \texttt{21/21} passing \texttt{pytest} invariants, \texttt{0} \texttt{ruff} lint errors, deterministic benchmarks on NVIDIA A100-SXM4-40GB (\texttt{bfloat16}) \\
+    \end{tabular}
+
+    \vspace{0.75cm}
+
+    \begin{tcolorbox}[
+        enhanced,
+        colback=codebg,
+        colframe=codeborder,
+        title=\textbf{Executive Summary at a Glance},
+        coltitle=primary,
+        colbacktitle=boxbg,
+        boxrule=0.7pt,
+        arc=3pt,
+        top=7pt,
+        bottom=7pt
+    ]
+    \small
+    \texttt{nano-forge} demonstrates every mathematical, algorithmic, and systems step required to build a modern decoder-only Large Language Model (LLM) completely from scratch in pure PyTorch. Starting from raw streaming corpora and a custom Byte-Level BPE tokenizer, the project trains an 88.1M-parameter model over \textbf{1.80B tokens} (\textbf{6.39} held-out validation perplexity, \textbf{0.7068} bits-per-byte), validates core architectural decisions through matched \textbf{300M-token ablations}, specializes the base model into a Python coding assistant via \textbf{prompt-masked SFT} (boosting greedy \texttt{pass@1} \textbf{6$\times$} from \textbf{2.0\%} to \textbf{12.0\%}, AST validity from \textbf{84\%} to \textbf{94\%}, and clean turn stopping from \textbf{0/50} to \textbf{47/50}), and profiles inference systems behavior (\textbf{1.50$\times$} KV-cache decode speedup at $B=8, T=1{,}024$ and \textbf{3.00$\times$} / \textbf{66.7\%} KV-cache VRAM savings via 3:1 Grouped-Query Attention).
+    \end{tcolorbox}
+
+    \vfill
+    {\small\color{muted} Repository Version: \texttt{nano-forge v0.1.0} \hfill Document Path: \texttt{docs/report/nano\_forge\_report.tex}}
+\end{titlepage}
+
+% ==============================================================================
+% TABLE OF CONTENTS
+% ==============================================================================
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% SECTION 1: ABSTRACT & PROJECT OVERVIEW
+% ==============================================================================
+\section{Abstract \& Project Overview}
+\label{sec:abstract}
+
+Modern Large Language Models (LLMs) often feel mysterious because production systems hide behind massive closed codebases or high-level wrapper libraries. \texttt{nano-forge} strips away that mystery. It is a self-contained, from-scratch PyTorch implementation of an \textbf{88,099,584-parameter (88.1M) decoder-only Transformer} built specifically to read and write Python code and technical educational prose, accompanied by its own custom \textbf{16,384-vocabulary Byte-Level Byte-Pair Encoding (BPE)} tokenizer, streaming data pipeline, pretraining engine, controlled architectural ablations, supervised fine-tuning (SFT) trainer, and deterministic evaluation suite.
+
+\begin{simplewords}[What \texttt{nano-forge} Does in Everyday Language]
+Imagine teaching a student to write Python code starting from zero knowledge of English, Python syntax, or programming logic. First, we design a compact numerical dictionary (the \emph{tokenizer}) that converts every piece of text or code into clean integer IDs without ever hitting an ``unknown word'' error. Next, we build a 12-layer neural network (the \emph{Transformer}) whose only job during \emph{pretraining} is to read 1.80 billion tokens of real Python code and educational articles and guess the next token over and over again until it learns syntax, algorithms, and formatting. After testing alternate design choices side-by-side, we take that general-purpose base model through \emph{supervised fine-tuning (SFT)}: we show it clean question-and-answer coding pairs so it learns to answer instructions directly and stop cleanly when finished. Finally, we test its real Python execution accuracy inside an isolated sandbox and measure how fast and memory-efficiently it runs during text generation.
+\end{simplewords}
+
+Table~\ref{tab:headline-summary} summarizes the verified baseline, ablation, fine-tuning, and inference systems benchmarks observed across the project on an NVIDIA A100-SXM4-40GB accelerator in \texttt{bfloat16} precision.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of verified headline results across pretraining, controlled ablations, SFT, and inference profiling.}
+\label{tab:headline-summary}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.9cm}L{4.6cm}Y@{}}
+\toprule
+\textbf{Project Dimension} & \textbf{Configuration / Checkpoint} & \textbf{Verified Empirical Outcome} \\
+\midrule
+Tokenizer Compression & 16,384-vocab Byte-Level BPE & \texttt{3.7847} UTF-8 bytes/token on holdout; lossless UTF-8 round-trip; exact Python/Rust encoding parity \\
+Baseline Pretraining & \texttt{base\_88m} (\texttt{step\_006870.pt}, 1.80B tok) & Val loss \textbf{1.8541}, Val PPL \textbf{6.39}, Val BPB \textbf{0.7068}, \texttt{241,399 tok/s} mean (\texttt{35.1\%} MFU), \texttt{15.64 GB} peak VRAM \\
+Positional Encoding Ablation & RoPE vs.\ Learned Pos (300M tok) & RoPE improves PPL by \textbf{$-0.93$} (\texttt{10.42} vs.\ \texttt{11.35}), saves \texttt{786,432} params, extrapolates to $T=1{,}536$ (\texttt{11.43} vs.\ \texttt{ValueError}) \\
+Attention Sharing Ablation & GQA-4 vs.\ MHA-12 (300M tok) & MHA-12 improves PPL by only \textbf{$-0.07$} (\texttt{10.35} vs.\ \texttt{10.42}) at $+9.44\text{M}$ params and \textbf{3.00$\times$} higher KV-cache memory \\
+Supervised Fine-Tuning & \texttt{sft\_python/best.pt} (2 epochs) & Response-only SFT val loss drops \texttt{1.9503 $\rightarrow$ 0.9438} (PPL \texttt{7.03 $\rightarrow$ 2.57}) with zero Epoch-2 overfitting \\
+50-Task Python Sandbox & Base vs.\ SFT (\texttt{eval\_python.py}) & AST validity \texttt{84\% $\rightarrow$ 94\%}; greedy \texttt{pass@1} \textbf{6$\times$} (\texttt{2\% $\rightarrow$ 12\%}); \texttt{pass@1 or 5} \texttt{6\% $\rightarrow$ 16\%}; clean stop \texttt{0/50 $\rightarrow$ 47/50} \\
+Inference Systems Profile & KV Cache + GQA (\texttt{profile\_kv.py}) & KV cache gives \textbf{1.50$\times$} speedup at $B=8, T=1{,}024$ (\texttt{578.2} vs.\ \texttt{384.8 tok/s}); GQA-4 cuts KV VRAM \textbf{66.7\%} (\texttt{384} vs.\ \texttt{1,152 MB}) \\
+Engineering Verification & \texttt{pytest} + \texttt{ruff} suite & \textbf{21/21} unit/invariant tests passing; \textbf{0} lint errors; full YAML config reproducibility \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% SECTION 2: END-TO-END LIFECYCLE
+% ==============================================================================
+\section{End-to-End Lifecycle of Building an LLM from Scratch}
+\label{sec:lifecycle}
+
+Building a language model from raw text to a working coding assistant is not a single training script---it is a seven-stage engineering pipeline where each stage transforms data or model capability and feeds cleanly into the next. If an error enters early (for example, a broken tokenizer merge, overlapping train/validation documents, or an attention mask that peeks one token into the future), every downstream result becomes invalid.
+
+Figure~\ref{fig:lifecycle} illustrates the complete end-to-end data and training flow implemented across \texttt{nano-forge}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.45cm and 0.45cm,
+    stage/.style={
+        rectangle, rounded corners=3.5pt, draw=primary, fill=boxbg,
+        thick, text width=3.2cm, minimum height=1.28cm, align=center, font=\scriptsize\sffamily
+    },
+    artifact/.style={
+        rectangle, rounded corners=2pt, draw=tealacc, fill=tealacc!8,
+        semithick, text width=2.85cm, minimum height=0.82cm, align=center, font=\scriptsize\ttfamily
+    },
+    evalbox/.style={
+        rectangle, rounded corners=3.5pt, draw=amberacc, fill=warnbg,
+        thick, text width=3.2cm, minimum height=1.28cm, align=center, font=\scriptsize\sffamily
+    },
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=secondary!80}
+]
+    % Row 1: Data -> Tokenizer -> Shards -> Pretrain
+    \node[stage] (s1) {\textbf{1. Problem \& Data}\\[2pt]70\% \texttt{codeparrot-clean}\\30\% \texttt{fineweb-edu}\\Filter \& stream};
+    \node[stage, right=of s1] (s2) {\textbf{2. Tokenization}\\[2pt]Byte-Level BPE\\$V=16{,}384$ (+8 special)\\\texttt{train\_vocab.py}};
+    \node[stage, right=of s2] (s3) {\textbf{3. Sharding \& Arch}\\[2pt]\texttt{uint16} binary bins\\Strict head holdout\\\texttt{NanoForgeLM} + tests};
+    \node[stage, right=of s3] (s4) {\textbf{4. Pretraining}\\[2pt]1.80B tokens (6,870 steps)\\Next-token prediction\\AdamW + cosine LR};
+
+    % Row 2: Ablations -> SFT Data -> SFT -> Eval
+    \node[stage, below=0.95cm of s4] (s5) {\textbf{5. Ablations}\\[2pt]300M tokens (1,145 steps)\\RoPE vs.\ Learned Pos\\GQA-4 vs.\ MHA-12};
+    \node[stage, left=of s5] (s6a) {\textbf{6a. SFT Curation}\\[2pt]Alpaca + StarCoder\\SHA-256 dedup\\\texttt{ast.parse()} filter};
+    \node[stage, left=of s6a] (s6b) {\textbf{6b. SFT Training}\\[2pt]2 epochs (1,026 steps)\\Prompt loss mask \texttt{-100}\\\texttt{lr = 3e-5} $\rightarrow$ \texttt{0}};
+    \node[evalbox, left=of s6b] (s7) {\textbf{7. Eval \& Profiling}\\[2pt]PPL/BPB \& RoPE $T=1536$\\50-task Python sandbox\\KV-Cache \& GQA VRAM};
+
+    % Arrows Row 1
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+    % Connector Row 1 -> Row 2
+    \draw[arr] (s4.south) -- ++(0,-0.32) -| (s5.north);
+    % Also arrow from s4 straight to s6b (base checkpoint feeds SFT)
+    \draw[arr, dashed, color=tealacc] (s4.south) -- ++(0,-0.46) -| (s6b.north) node[pos=0.25, above, font=\tiny\sffamily, color=tealacc] {\texttt{step\_006870.pt} base weights};
+    % Arrows Row 2 (right to left)
+    \draw[arr] (s5) -- (s6a);
+    \draw[arr] (s6a) -- (s6b);
+    \draw[arr] (s6b) -- (s7);
+\end{tikzpicture}
+\caption{End-to-end \texttt{nano-forge} engineering lifecycle from streaming text curation to pretraining, controlled ablations, AST-filtered supervised fine-tuning, and deterministic evaluation.}
+\label{fig:lifecycle}
+\end{figure}
+
+Below, every stage is explained first in plain English (\emph{What You Do in This Step}) and then grounded concretely in our implementation (\emph{How \texttt{nano-forge} Follows This Step}).
+
+\subsection{Stage 1: Problem Framing \& Data Curation}
+\begin{itemize}
+    \item \textbf{What You Do in This Step:} Before writing a single neural network layer, you decide what skill the model should master, how large the model should be, and what clean text diet will teach it that skill. Raw internet scrapes contain minified blobs, auto-generated boilerplate, empty files, and duplicate documents that waste training updates. You define strict quality filters and separate a completely unseen validation split before creating training files so evaluation honestly measures generalization rather than memorization.
+    \item \textbf{How \texttt{nano-forge} Follows This Step:} \texttt{nano-forge} targets Python code generation paired with general technical reasoning. Guided by Chinchilla compute-optimal scaling ($\approx 20$ training tokens per parameter), we pair an 88.1M-parameter model with \textbf{1.80B training tokens} sourced from two ungated Hugging Face streams: \textbf{70\%} Python source files (\texttt{codeparrot/codeparrot-clean}) and \textbf{30\%} high-quality educational prose (\texttt{HuggingFaceFW/fineweb-edu}, \texttt{sample-10BT}). In \texttt{src/nanoforge/data/prepare\_shards.py}, \texttt{passes\_quality\_filter} drops files shorter than 100 or longer than 100,000 characters, drops code files whose average line length exceeds 100 characters (minified/obfuscated files), and removes files containing auto-generated headers (\texttt{\# generated by}, \texttt{\# auto-generated}, \texttt{\# do not edit}, etc.) in their first five lines. To guarantee zero train/validation overlap, the \texttt{20M}-token validation shard (\texttt{val\_000.bin}) is written first from the head of the interleaved stream before any training shard (\texttt{train\_000.bin}--\texttt{train\_035.bin}) is opened.
+\end{itemize}
+
+\subsection{Stage 2: Tokenization (Turning Text into Numbers)}
+\begin{itemize}
+    \item \textbf{What You Do in This Step:} Neural networks only multiply numbers, not characters or words. A tokenizer breaks text into recurring sub-word pieces (like \texttt{def }, \texttt{return}, or \texttt{self.}) and maps each piece to an integer ID. Splitting into characters makes sequences far too long; splitting into whole English words fails on variable names and typos. Byte-Level BPE solves both: it starts from the 256 possible raw UTF-8 bytes so it can represent \emph{any} character on Earth, then repeatedly merges the most frequent adjacent byte pairs into a compact vocabulary.
+    \item \textbf{How \texttt{nano-forge} Follows This Step:} \texttt{src/nanoforge/tokenizer/train\_vocab.py} streams a stratified \texttt{105 MB} code / \texttt{45 MB} prose sample (\texttt{70/30} ratio) and trains a \textbf{16,384-token} Byte-Level BPE vocabulary using a custom Python-aware pre-tokenization regular expression (\texttt{PYTHON\_BPE\_PATTERN} in \texttt{src/nanoforge/tokenizer/bpe.py}) that preserves indentation spaces and newline runs rather than collapsing whitespace. The vocabulary holds \texttt{256} base byte symbols, \texttt{16,120} learned BPE merges (\texttt{16,376} ordinary tokens), and \texttt{8} reserved special tokens (\texttt{<|endoftext|>}, \texttt{<|pad|>}, \texttt{<|system|>}, \texttt{<|user|>}, \texttt{<|assistant|>}, \texttt{<|end\_turn|>}, plus two reserved slots at IDs \texttt{16376--16383}). Because \texttt{16,384 < 65,535}, every token fits into a compact 2-byte \texttt{uint16} integer. Both the from-scratch Python \texttt{ByteLevelBPE} implementation and the fast Rust-backed \texttt{FastBPETokenizer} are verified to produce identical token IDs and lossless UTF-8 round-trips.
+\end{itemize}
+
+\subsection{Stage 3: Model Architecture Design \& Mathematical Verification}
+\begin{itemize}
+    \item \textbf{What You Do in This Step:} Next you assemble the mathematical graph of the neural network: embedding lookup tables, positional encodings, attention layers, feed-forward blocks, normalization, and the final output projection. Because subtle tensor shape or masking bugs can still let training loss go down while silently ruining real inference, you verify mathematical invariants---parameter counts, zero future-token leakage, exact KV-cache numerical equivalence, and single-batch memorization---with automated tests before starting long training runs.
+    \item \textbf{How \texttt{nano-forge} Follows This Step:} \texttt{src/nanoforge/model/} implements a clean Llama-style decoder-only Transformer (\texttt{NanoForgeLM}) with \texttt{RMSNorm} (\texttt{float32} variance), Rotary Positional Embeddings (\texttt{RoPE}), 3:1 Grouped-Query Attention (\texttt{GQA}) backed by PyTorch \texttt{scaled\_dot\_product\_attention}, bias-free \texttt{SwiGLU} MLPs, tied embeddings, depth-scaled residual initialization, and a preallocated \texttt{KVCache}. Before any large run, our \texttt{pytest} suite (21 tests total across 6 files) mathematically verifies exact parameter counts (\texttt{88,099,584}), causal perturbation and gradient isolation up to position $t$, equivalence between full-sequence forward passes and incremental KV-cached decoding within \texttt{1e-4}, and rapid overfitting on a tiny synthetic batch.
+\end{itemize}
+
+\subsection{Stage 4: Pretraining (Next-Token Prediction)}
+\begin{itemize}
+    \item \textbf{What You Do in This Step:} Pretraining turns randomly initialized weights into a knowledgeable language model. The model reads massive contiguous blocks of tokenized text and tries to predict token $t+1$ given tokens $0 \dots t$. At every step, cross-entropy loss measures how surprised the model was by the true next token, and an optimizer nudges all weights slightly to reduce future surprise. Because large runs require thousands of steps, you pair mixed-precision math, gradient accumulation, cosine learning-rate scheduling, gradient clipping, and atomic checkpointing so interrupted runs can resume bit-identically.
+    \item \textbf{How \texttt{nano-forge} Follows This Step:} \texttt{src/nanoforge/train/pretrain.py} reads contiguous \texttt{1,025}-token chunks from zero-copy memory-mapped \texttt{uint16} shards (\texttt{ShardedMemmapDataset}) via a deterministic \texttt{ResumablePermutationSampler}. Using micro-batch size \texttt{32} and \texttt{8} gradient accumulation steps (\texttt{262,144} tokens/step), \texttt{base\_88m} trains in \texttt{bfloat16} with \texttt{torch.compile} for \textbf{6,870 steps} (\textbf{1,800,929,280 tokens}), warming up linearly over 350 steps to \texttt{6e-4} and decaying via cosine schedule to \texttt{6e-5}. Validation loss on \texttt{200} held-out batches (\texttt{6.55M} tokens) drops smoothly from \texttt{4.2520} at step 250 to \textbf{1.8540} at step 6,870 (\textbf{6.39} perplexity).
+\end{itemize}
+
+\subsection{Stage 5: Controlled Architectural Ablations}
+\begin{itemize}
+    \item \textbf{What You Do in This Step:} Rather than guessing whether modern components like RoPE or GQA actually help at 88M scale, you run controlled experiments: change \emph{exactly one} architectural choice at a time while keeping the random seed, data permutation, optimizer hyperparameters, and learning rate schedule completely identical. Comparing checkpoints at the same token count isolates the true accuracy, memory, and throughput cost of each design decision.
+    \item \textbf{How \texttt{nano-forge} Follows This Step:} \texttt{configs/ablation\_learned\_pos.yaml} swaps RoPE for learned absolute positional embeddings (\texttt{pos\_encoding: learned}), and \texttt{configs/ablation\_mha.yaml} swaps 4-head GQA for full 12-head Multi-Head Attention (\texttt{n\_kv\_heads: 12}). Both models run for \texttt{1,145} steps (\textbf{300.15M tokens}) under the exact \texttt{6,870}-step cosine schedule and \texttt{seed=42} of \texttt{base\_88m}, enabling a direct three-way comparison against the base model's \texttt{step\_001145.pt} checkpoint.
+\end{itemize}
+
+\subsection{Stage 6: Post-Training / Supervised Fine-Tuning (SFT)}
+\begin{itemize}
+    \item \textbf{What You Do in This Step:} A pretrained base model is a pure text completer---if you ask it to write a function, it may echo your prompt, invent another problem, or ramble past the end of the function until the maximum generation length expires. Supervised Fine-Tuning adapts the pretrained model on curated instruction--response pairs wrapped in structured chat tags. Crucially, you mask out the prompt tokens from the loss function (\texttt{ignore\_index = -100}) so the model spends 100\% of its gradient updates learning how to write accurate answers and emit a stop token when done.
+    \item \textbf{How \texttt{nano-forge} Follows This Step:} \texttt{src/nanoforge/data/sft\_dataset.py} combines \texttt{iamtarun/python\_code\_instructions\_18k\_alpaca} and \texttt{codeparrot/self-instruct-starcoder}, deduplicates prompts by normalized SHA-256 hash, validates Python code outputs via \texttt{ast.parse()}, and creates \texttt{16,595} train and \texttt{873} validation rows (\texttt{16,414} and \texttt{866} after \texttt{max\_seq\_len=1024} filtering). \texttt{src/nanoforge/train/sft.py} fine-tunes \texttt{base\_88m/step\_006870.pt} for \textbf{2 epochs} (\texttt{1,026} steps) at a gentle \texttt{3e-5} peak learning rate, evaluating every quarter-epoch and saving \texttt{best.pt} monotonically at Epoch 2.00 (\texttt{val\_loss = 0.9438}, \texttt{val\_ppl = 2.57}).
+\end{itemize}
+
+\subsection{Stage 7: Inference, Decoding Strategies \& Evaluation}
+\begin{itemize}
+    \item \textbf{What You Do in This Step:} Validation loss alone does not prove a model can write working code or serve requests fast. You must evaluate three distinct dimensions: (1) language modeling compression and length generalization (perplexity and bits-per-byte), (2) functional correctness on real coding tasks executed inside a safe sandbox, and (3) serving systems efficiency (latency, throughput, and KV-cache memory footprint).
+    \item \textbf{How \texttt{nano-forge} Follows This Step:} \texttt{benchmarks/eval\_ppl\_bpb.py} computes exact \texttt{float64}-accumulated validation loss, perplexity, and UTF-8 bits-per-byte at both native $T=1{,}024$ and extrapolated $T=1{,}536$. \texttt{benchmarks/eval\_python.py} runs \textbf{50 curated Python tasks} with isolated subprocess execution (\texttt{-I}, CPU time limit, \texttt{2.5s} timeout), measuring AST validity, greedy \texttt{pass@1}, sampled \texttt{pass@5} ($T=0.8$, $k=50$, $p=0.95$), stop-token discipline, and detailed failure categories. Finally, \texttt{benchmarks/profile\_kv.py} profiles Time-To-First-Token (TTFT), decode throughput, and analytical vs.\ measured CUDA memory allocations across batch sizes and attention schemes.
+\end{itemize}
+
+% ==============================================================================
+% SECTION 3: ARCHITECTURE DECISIONS
+% ==============================================================================
+\section{Architecture Decisions: Deciding How the Brain Is Built}
+\label{sec:architecture}
+
+Every architectural choice in \texttt{nano-forge-88m} balances predictive quality, training stability, and inference memory efficiency. Figure~\ref{fig:transformer-block} depicts the complete data path through \texttt{NanoForgeLM} and the internal mechanics of each \texttt{TransformerBlock}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.38cm and 0.65cm,
+    blk/.style={rectangle, rounded corners=3pt, draw=primary, fill=boxbg, thick, minimum width=3.55cm, minimum height=0.62cm, align=center, font=\scriptsize\sffamily},
+    op/.style={rectangle, rounded corners=2.5pt, draw=tealacc, fill=tealacc!8, semithick, minimum width=3.2cm, minimum height=0.56cm, align=center, font=\scriptsize\sffamily},
+    smallop/.style={rectangle, rounded corners=2pt, draw=amberacc, fill=warnbg, semithick, minimum width=1.65cm, minimum height=0.52cm, align=center, font=\scriptsize\sffamily},
+    sum/.style={circle, draw=secondary, fill=white, thick, inner sep=1pt, minimum size=0.45cm, font=\small\bfseries},
+    arr/.style={-{Stealth[length=2mm]}, thick, color=secondary!85},
+    note/.style={font=\tiny\ttfamily, color=muted}
+]
+    % Left column: Outer NanoForgeLM backbone
+    \node[blk] (tok) {Input IDs $\rightarrow$ \texttt{tok\_emb}\\$(B, T) \rightarrow (B, T, 768)$};
+    \node[blk, below=0.5cm of tok, draw=tealacc, fill=tealacc!10, minimum height=2.1cm] (stack) {\textbf{12 $\times$ TransformerBlock}\\(Pre-Norm Residual Stream)\\[3pt]$\text{std}_{\text{proj}} = 0.02/\sqrt{24}$};
+    \node[blk, below=0.5cm of stack] (fnorm) {Final \texttt{RMSNorm} (\texttt{fp32} var)};
+    \node[blk, below=0.5cm of fnorm] (head) {Tied \texttt{lm\_head} ($768 \rightarrow 16{,}384$)\\+ Cross-Entropy (\texttt{ignore=-100})};
+
+    \draw[arr] (tok) -- (stack);
+    \draw[arr] (stack) -- (fnorm);
+    \draw[arr] (fnorm) -- (head);
+
+    % Right side: Zoom into TransformerBlock
+    \node[sum, right=2.1cm of tok, yshift=0.15cm] (x_in) {$x$};
+    \node[op, below=0.35cm of x_in] (anorm) {Pre-Attn \texttt{RMSNorm} ($d=768$)};
+    \node[op, below=0.35cm of anorm] (qkv) {\texttt{q\_proj} ($12{\times}64$), \texttt{k\_proj} ($4{\times}64$), \texttt{v\_proj} ($4{\times}64$)};
+    \node[op, below=0.35cm of qkv] (rope) {Apply \texttt{RoPE} ($\theta=10{,}000$) to $Q, K$ + Update \texttt{KVCache}};
+    \node[op, below=0.35cm of rope] (sdpa) {Repeat KV $3{\times}$ + Causal \texttt{SDPA} + \texttt{o\_proj}};
+    \node[sum, below=0.38cm of sdpa] (res1) {$+$};
+
+    \node[op, right=1.35cm of qkv] (mnorm) {Pre-MLP \texttt{RMSNorm}};
+    \node[smallop, below=0.45cm of mnorm, xshift=-0.95cm] (gate) {\texttt{w\_gate} + \texttt{SiLU}};
+    \node[smallop, below=0.45cm of mnorm, xshift=0.95cm] (up) {\texttt{w\_up}};
+    \node[sum, below=1.25cm of mnorm] (mul) {$\odot$};
+    \node[op, below=0.38cm of mul] (down) {\texttt{w\_down} ($2048 \rightarrow 768$)};
+    \node[sum, below=0.38cm of down] (res2) {$+$};
+
+    % Attention flow
+    \draw[arr] (x_in) -- (anorm);
+    \draw[arr] (anorm) -- (qkv);
+    \draw[arr] (qkv) -- (rope);
+    \draw[arr] (rope) -- (sdpa);
+    \draw[arr] (sdpa) -- (res1);
+    \draw[arr, rounded corners=4pt] (x_in.west) -- ++(-0.55,0) |- (res1.west);
+
+    % Residual 1 -> MLP flow
+    \draw[arr, rounded corners=4pt] (res1.east) -- ++(0.35,0) coordinate (mlp_in) |- (mnorm.west);
+    \draw[arr] (mnorm.south) -| (gate.north);
+    \draw[arr] (mnorm.south) -| (up.north);
+    \draw[arr] (gate.south) |- (mul.west);
+    \draw[arr] (up.south) |- (mul.east);
+    \draw[arr] (mul) -- (down);
+    \draw[arr] (down) -- (res2);
+    \draw[arr, rounded corners=4pt] (mlp_in) |- (res2.west);
+
+    % Zoom box around TransformerBlock internals
+    \begin{scope}[on background layer]
+        \node[
+            draw=primary!60, dashed, rounded corners=5pt, fill=codebg,
+            fit=(x_in)(anorm)(qkv)(rope)(sdpa)(res1)(mnorm)(gate)(up)(mul)(down)(res2),
+            inner sep=9pt, label={[font=\scriptsize\bfseries\color{primary}]above:Inside One \texttt{TransformerBlock} ($L=12$)}
+        ] (zoombox) {};
+    \end{scope}
+
+    % Dashed zoom connector
+    \draw[dashed, color=primary!70, thick] (stack.north east) -- (zoombox.north west);
+    \draw[dashed, color=primary!70, thick] (stack.south east) -- (zoombox.south west);
+\end{tikzpicture}
+\caption{Architecture of \texttt{NanoForgeLM} (left) and a single Pre-Norm \texttt{TransformerBlock} (right), showing RoPE, 3:1 GQA with preallocated \texttt{KVCache}, and bias-free \texttt{SwiGLU} feed-forward gating.}
+\label{fig:transformer-block}
+\end{figure}
+
+\subsection{Model Scale, Proportions \& Chinchilla Scaling}
+\label{sec:scale-proportions}
+
+\begin{simplewords}[How We Picked the Size and Proportions]
+A Transformer has two main ways to grow: \emph{deeper} (more stacked layers, \texttt{n\_layers}) and \emph{wider} (larger hidden vectors per token, \texttt{d\_model}). If a model is too small relative to its data, it runs out of capacity; if it is too large relative to its data, it ends up undertrained. Classic scaling-law research (Hoffmann et al., 2022, ``Chinchilla'') found that a good compute-optimal balance pairs roughly \textbf{20 training tokens per model parameter}. \texttt{nano-forge} adopts classic GPT-2 Small backbone proportions ($L=12$ layers, $d_{\text{model}}=768$, $12$ query heads of dimension $64$) upgraded with modern Llama-family components (SwiGLU, GQA, RoPE, RMSNorm), yielding \textbf{88.1M} parameters trained on \textbf{1.80B} tokens ($\mathbf{20.44}$ tokens per total parameter, or $\mathbf{23.85}$ per non-embedding parameter).
+\end{simplewords}
+
+Specifically, the backbone dimensions in \texttt{configs/base\_88m.yaml} are:
+\begin{itemize}
+    \item \textbf{Depth \& Width:} \texttt{n\_layers = 12}, \texttt{d\_model = 768}.
+    \item \textbf{Attention Heads:} \texttt{n\_heads = 12} query heads and \texttt{n\_kv\_heads = 4} key/value heads (a \texttt{3:1} sharing ratio, \texttt{n\_rep = 3}), with head dimension $d_h = 768 / 12 = 64$.
+    \item \textbf{Feed-Forward Width:} \texttt{d\_ff = 2048}. Because SwiGLU uses three weight matrices instead of two, setting $d_{\text{ff}} = \frac{8}{3} d_{\text{model}} = 2048$ keeps per-layer MLP parameter count ($3 \times 768 \times 2048 = 4.72\text{M}$) equal to a traditional $4 d_{\text{model}}$ two-matrix MLP ($2 \times 768 \times 3072 = 4.72\text{M}$).
+    \item \textbf{Context \& Vocabulary:} \texttt{max\_seq\_len} $T = 1{,}024$ tokens, \texttt{vocab\_size} $V = 16{,}384$.
+\end{itemize}
+
+Table~\ref{tab:param-breakdown} details the exact parameter breakdown verified programmatically by \texttt{test\_base\_88m\_exact\_parameter\_count} in \texttt{tests/test\_model\_and\_train.py}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact parameter breakdown of \texttt{nano-forge-88m} (\texttt{base\_88m}) and its two architectural ablation variants.}
+\label{tab:param-breakdown}
+\small
+\begin{tabularx}{\textwidth}{@{}L{4.5cm}L{5.5cm}R{2.3cm}R{1.8cm}@{}}
+\toprule
+\textbf{Component (\texttt{base\_88m})} & \textbf{Dimensions / Exact Formula} & \textbf{Parameters} & \textbf{Share} \\
+\midrule
+Token Embeddings (tied w/ \texttt{lm\_head}) & $16{,}384 \times 768$ & $12{,}582{,}912$ & $14.28\%$ \\
+Pre-Attn \& Pre-MLP \texttt{RMSNorm} ($\times 12$) & $2 \times 768 \times 12$ & $18{,}432$ & $0.02\%$ \\
+GQA Attention ($n_q=12, n_{\text{kv}}=4, d_h=64, \times 12$) & $(768^2 + 768{\cdot}256 + 768{\cdot}256 + 768^2) \times 12$ & $18{,}874{,}368$ & $21.42\%$ \\
+SwiGLU MLP ($d_{\text{ff}}=2048$, bias-free, $\times 12$) & $(3 \times 768 \times 2048) \times 12$ & $56{,}623{,}104$ & $64.27\%$ \\
+Final \texttt{RMSNorm} & $768$ & $768$ & $<0.01\%$ \\
+\midrule
+\textbf{Total (\texttt{base\_88m})} & \textbf{Non-embedding: 75,516,672} & \textbf{88,099,584} & \textbf{100.00\%} \\
+\midrule
+\texttt{ablation\_learned\_pos} & Adds $1024 \times 768 = 786{,}432$ \texttt{pos\_emb} & $88{,}886{,}016$ & $+0.89\%$ \\
+\texttt{ablation\_mha} ($n_{\text{kv}}=12$) & Adds $2 \times 512 \times 768 \times 12 = 9{,}437{,}184$ KV weights & $97{,}536{,}768$ & $+10.71\%$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Core Architectural Building Blocks}
+\label{sec:building-blocks}
+
+\subsubsection{Byte-Level BPE Tokenizer ($V = 16{,}384$ + 8 Special Tokens)}
+\begin{simplewords}
+Instead of trying to memorize every word in English and every variable name in Python, Byte-Level BPE treats text as a sequence of raw UTF-8 bytes (0--255) and builds a custom codebook of the 16,120 most common short character patterns (like \texttt{import }, \texttt{def }, or 4-space indents). Because the 256 raw bytes are always in the codebook, it can encode any symbol, emoji, or foreign character losslessly.
+\end{simplewords}
+In \texttt{src/nanoforge/tokenizer/bpe.py}, \texttt{PYTHON\_BPE\_PATTERN} splits text before merging so that contractions, alphabetic identifiers, single digits, punctuation runs, line breaks, and indentation whitespace remain cleanly separated without corrupting Python indentation structure. Eight special control tokens occupy IDs \texttt{16376--16383}: \texttt{<|endoftext|>} (\texttt{16376}), \texttt{<|pad|>} (\texttt{16377}), \texttt{<|system|>} (\texttt{16378}), \texttt{<|user|>} (\texttt{16379}), \texttt{<|assistant|>} (\texttt{16380}), \texttt{<|end\_turn|>} (\texttt{16381}), and two reserved placeholders. On the 6.55M-token evaluation slice of \texttt{val\_000.bin}, this compact 16K vocabulary achieves \textbf{3.7847 UTF-8 bytes per token}.
+
+\subsubsection{Pre-Norm RMSNorm (\texttt{float32} Variance)}
+\begin{simplewords}
+As signals pass through 12 stacked Transformer layers, numbers can drift too large or too small, destabilizing gradients. Normalization rescales every token's feature vector before each sub-layer so its overall magnitude stays healthy. \texttt{RMSNorm} simplifies classic \texttt{LayerNorm} by skipping mean subtraction and bias parameters, running faster while preserving stability.
+\end{simplewords}
+In \texttt{src/nanoforge/model/transformer.py}, \texttt{RMSNorm} places normalization \emph{before} each attention and MLP block (Pre-Norm residual stream: $x + \text{Sublayer}(\text{RMSNorm}(x))$) and explicitly upcasts activations to \texttt{float32} before squaring so low-precision \texttt{bfloat16} squares cannot underflow:
+\begin{equation}
+\text{RMSNorm}(x) = \frac{x_{\text{fp32}}}{\sqrt{\frac{1}{d}\sum_{i=1}^{d} x_{\text{fp32}, i}^2 + \epsilon}} \;\text{cast\_to}(x.\text{dtype}) \odot \gamma, \qquad \epsilon = 10^{-6}.
+\end{equation}
+
+\subsubsection{Rotary Positional Embeddings (RoPE, $\theta = 10{,}000$)}
+\begin{simplewords}
+Self-attention compares every token with every other token, which means without extra information it cannot tell ``\texttt{a - b}'' apart from ``\texttt{b - a}''. Traditional transformers add a fixed lookup vector for position 0, 1, 2, \dots. RoPE instead treats pairs of numbers inside each query and key vector like 2D clock hands and rotates them by an angle proportional to the token's position. Because rotating vector $m$ and vector $n$ changes their dot product solely as a function of their relative distance $(m - n)$, the model naturally learns relative spacing and can keep running past its training length.
+\end{simplewords}
+In \texttt{src/nanoforge/model/rope.py}, inverse frequencies $\omega_j = 10{,}000^{-2j/d_h}$ for $j \in \{0, \dots, d_h/2 - 1\}$ are computed in \texttt{float32} and cached as non-persistent \texttt{cos}/\texttt{sin} buffers up to $2 \times \texttt{max\_seq\_len} = 2{,}048$, dynamically extending if \texttt{start\_pos + seq\_len} exceeds \texttt{\_cached\_len}. Inside \texttt{apply\_rotary\_emb}, rotations are performed in \texttt{float32} and cast back to the model dtype:
+\begin{equation}
+\begin{pmatrix} \tilde{x}_{j} \\ \tilde{x}_{j+d_h/2} \end{pmatrix}
+=
+\begin{pmatrix}
+\cos(m\omega_j) & -\sin(m\omega_j) \\
+\sin(m\omega_j) & \cos(m\omega_j)
+\end{pmatrix}
+\begin{pmatrix} x_{j} \\ x_{j+d_h/2} \end{pmatrix}.
+\end{equation}
+
+\subsubsection{Grouped-Query Attention (GQA 3:1) & Explicit Masking Paths}
+\begin{simplewords}
+During text generation, the model must remember the Key ($K$) and Value ($V$) summaries of all earlier tokens so it does not recompute them. In classic Multi-Head Attention (MHA), all 12 attention heads keep their own separate $K$ and $V$ memories. Grouped-Query Attention (GQA) lets groups of 3 query heads share a single $K/V$ memory head (12 query heads sharing 4 KV heads). That immediately cuts the memory needed to serve long conversations by $3\times$ with almost zero loss in prediction quality.
+\end{simplewords}
+In \texttt{src/nanoforge/model/attention.py}, \texttt{CausalSelfAttention} projects $Q \in \mathbb{R}^{B \times T \times 12 \times 64}$ and $K, V \in \mathbb{R}^{B \times T \times 4 \times 64}$, applies RoPE to $Q$ and $K$, updates the KV cache when present, expands $K, V$ via zero-copy broadcast (\texttt{\_repeat\_kv}, $n_{\text{rep}}=3$), and dispatches to PyTorch's fused \texttt{scaled\_dot\_product\_attention} across three explicit paths:
+\begin{enumerate}
+    \item \textbf{Prefill fast path} (\texttt{attention\_mask is None}, \texttt{start\_pos == 0}, $t_q = t_{\text{kv}}$): calls fused FlashAttention/SDPA with \texttt{is\_causal=True}.
+    \item \textbf{Cached single-token decode} (\texttt{attention\_mask is None}, $t_q = 1$): attends to all cached prefix keys with \texttt{is\_causal=False}.
+    \item \textbf{Padded SFT batch path} (\texttt{attention\_mask} provided): constructs a $(B, 1, t_q, t_{\text{kv}})$ boolean causal-plus-padding mask with an all-masked-row safety guard (\texttt{combined[..., 0:1] |= no\_valid}) so padded rows never produce \texttt{NaN} in softmax.
+\end{enumerate}
+
+\subsubsection{Bias-Free SwiGLU Feed-Forward Block}
+\begin{simplewords}
+While attention moves information \emph{between} tokens, the MLP (feed-forward network) thinks \emph{inside} each token position. Classic transformers push activations through one linear layer, an activation curve (like ReLU or GELU), and a second linear layer. \texttt{SwiGLU} adds a learned ``gating'' path: one projection decides \emph{what information to compute} (\texttt{w\_up}), a parallel projection smoothly decides \emph{how much of each feature to let through} (\texttt{SiLU(w\_gate)}), and they multiply element-wise before projecting back down (\texttt{w\_down}).
+\end{simplewords}
+Implemented bias-free in \texttt{src/nanoforge/model/mlp.py}:
+\begin{equation}
+\text{SwiGLU}(x) = W_{\text{down}}\!\left(\text{SiLU}(W_{\text{gate}} x) \odot (W_{\text{up}} x)\right), \qquad \text{SiLU}(z) = z \cdot \sigma(z).
+\end{equation}
+
+\subsubsection{Tied Embeddings \& Depth-Scaled Residual Initialization}
+\begin{simplewords}
+The input table (\texttt{tok\_emb}) turns a token ID into a 768-number vector, and the final layer (\texttt{lm\_head}) turns a 768-number vector back into probabilities over all 16,384 tokens. Sharing (\emph{tying}) the exact same matrix for both directions saves 12.58M parameters (nearly 14\% of the whole model) and acts as natural regularization. Meanwhile, because 12 layers add outputs into the same residual stream 24 times (12 attention + 12 MLP), scaling down the initial weights of every output projection by $1/\sqrt{2L}$ keeps the signal variance constant at initialization instead of blowing up with depth.
+\end{simplewords}
+In \texttt{NanoForgeLM.\_\_init\_\_}, linear and embedding weights initialize from $\mathcal{N}(0, 0.02^2)$, residual output projections (\texttt{attn.o\_proj.weight} and \texttt{mlp.w\_down.weight}) rescale to $\sigma_{\text{res}} = 0.02 / \sqrt{2L} = 0.02 / \sqrt{24} \approx 0.004082$, and \texttt{self.lm\_head.weight = self.tok\_emb.weight}.
+
+\subsubsection{Explicit Preallocated KV Cache}
+\begin{simplewords}
+Naively caching Keys and Values by gluing new tensors onto old ones at every decoding step (\texttt{torch.cat}) forces the GPU allocator to repeatedly copy growing arrays. Preallocating a fixed-size buffer once before generation starts means each new token simply writes into its slot \texttt{start\_pos:start\_pos+1} in $O(1)$ memory work.
+\end{simplewords}
+\texttt{KVCache} in \texttt{src/nanoforge/model/attention.py} preallocates \texttt{k\_cache} and \texttt{v\_cache} of shape $(B, n_{\text{kv}}, T_{\max}, d_h)$ per layer ($2 \times L \times B \times n_{\text{kv}} \times T_{\max} \times d_h \times 2$ bytes in \texttt{bfloat16}) and slices \texttt{[:end\_pos]} in-place.
+
+% ==============================================================================
+% SECTION 4: COMPLETE HYPERPARAMETER GUIDE
+% ==============================================================================
+\section{Complete Hyperparameter Guide (With Alternatives \& Trade-offs)}
+\label{sec:hyperparameters}
+
+Training an LLM requires setting roughly two dozen interacting knobs across architecture, data mixture, pretraining optimization, fine-tuning, and decoding. Below, every key hyperparameter in \texttt{nano-forge} is broken down into four explicit parts: (1) \textbf{What it does}, (2) \textbf{How it affects training/model}, (3) \textbf{Our chosen option}, and (4) \textbf{2--3 real alternatives} used across modern LLM engineering.
+
+\subsection{Quick-Reference Master Hyperparameter Table}
+
+Table~\ref{tab:hyperparam-summary} gives a consolidated view of all chosen settings across the three primary YAML configurations (\texttt{configs/base\_88m.yaml}, \texttt{configs/ablation\_*.yaml}, and \texttt{configs/sft\_python.yaml}).
+
+\begin{table}[htbp]
+\centering
+\caption{Consolidated hyperparameter settings across \texttt{nano-forge} pretraining, ablations, SFT, and decoding.}
+\label{tab:hyperparam-summary}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.5cm}L{3.7cm}L{3.2cm}Y@{}}
+\toprule
+\textbf{Stage} & \textbf{Hyperparameter} & \textbf{Chosen Value} & \textbf{Primary Engineering Role} \\
+\midrule
+Architecture & Context Length ($T$) & \texttt{1,024} & Long enough for multi-function Python modules while keeping $O(T^2)$ attention fast \\
+Architecture & Vocabulary Size ($V$) & \texttt{16,384} (8 special) & Compact embedding footprint (\texttt{12.58M}, 14.3\%) + \texttt{3.785 B/tok} compression \\
+Architecture & Depth / Width / Heads & $L{=}12, d{=}768, n_q{=}12, n_{\text{kv}}{=}4$ & Balanced GPT-2 Small scale with 3:1 GQA KV-cache reduction \\
+Data Mix & Code-to-Prose Ratio & \texttt{70\%} Code / \texttt{30\%} Edu & Specializes syntax \& idioms while preserving reasoning and prose fluency \\
+Pretraining & Effective Batch Size & $32 \times 8 = 256$ seqs (\texttt{262,144} tok) & Low-variance gradients matching 0.25M--0.5M token standard schedules \\
+Pretraining & Peak / Min Learning Rate & \texttt{6.0e-4} $\rightarrow$ \texttt{6.0e-5} & Fast initial feature acquisition + smooth 10\% floor stabilization \\
+Pretraining & Warmup / LR Schedule & \texttt{350} steps / Cosine (\texttt{6,870} steps) & Prevents early Adam variance shock; smooth convergence to 1.80B tokens \\
+Pretraining & Optimizer \& Betas & AdamW ($\beta_1{=}0.9, \beta_2{=}0.95$) & Adaptive per-parameter steps with shorter second-moment horizon ($\beta_2=0.95$) \\
+Pretraining & Weight Decay & \texttt{0.1} (2D+ tensors only) & Regularizes matrices while sparing 1D \texttt{RMSNorm} scales \\
+Pretraining & Grad Clip / Precision & \texttt{1.0} norm / \texttt{bfloat16} & Eliminates spike blow-ups; exponent range matches \texttt{fp32} without GradScaler \\
+SFT & Epochs / Effective Batch & \texttt{2} epochs (\texttt{1,026} steps), $8{\times}4=32$ seqs & Rapid alignment without memorizing or overfitting 16.4K examples \\
+SFT & SFT LR / Loss Masking & \texttt{3.0e-5} $\rightarrow$ \texttt{0.0} / \texttt{-100} prompt & Gentle adaptation preserving pretraining knowledge; trains only on answers \\
+Decoding & Greedy / Temp / Top-$k$ / Top-$p$ & Greedy (\texttt{pass@1}), $T{=}0.8, k{=}50, p{=}0.95$ & Deterministic single-try correctness vs.\ diverse multi-sample search \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Architecture \& Data Hyperparameters}
+
+\subsubsection{Context Length ($T$)}
+\begin{itemize}
+    \item \textbf{What it does:} Sets the maximum number of tokens the model reads in one training block ($T=1{,}024$ tokens $\approx 3.88$ KB of text/code per sequence).
+    \item \textbf{How it affects training/model:} Too short (e.g., 128--256) cuts off functions mid-body so the model cannot learn long-range dependencies or imports. Too long (e.g., 8,192+) quadruples attention memory and compute per factor of 2 ($O(T^2)$) and slows training throughput substantially.
+    \item \textbf{Our chosen option:} \texttt{max\_seq\_len = 1024} in all training configs. Fits nearly all Python functions/files cleanly while allowing micro-batch size 32 in under 16 GB VRAM.
+    \item \textbf{Alternatives:} (1) \emph{512 tokens} (faster throughput, used in ultra-tiny prototypes, but truncates multi-helper code); (2) \emph{2,048--4,096 tokens} (standard for 1B--7B models; requires smaller micro-batches or gradient checkpointing); (3) \emph{Staged length extension} (pretrain mostly at 1,024, then extend RoPE base $\theta$ for a brief 4,096 phase).
+\end{itemize}
+
+\subsubsection{Vocabulary Size ($V$)}
+\begin{itemize}
+    \item \textbf{What it does:} Defines how many distinct token IDs exist in the tokenizer and embedding matrix.
+    \item \textbf{How it affects training/model:} Too small (e.g., 256 bytes) makes sequences $\approx 3.8\times$ longer, starving the context window and inflating attention cost. Too large (e.g., 128K--256K) balloons the embedding matrix so a tiny model spends most of its parameter capacity memorizing rare tokens that hardly update.
+    \item \textbf{Our chosen option:} \texttt{vocab\_size = 16384}. Embedding parameters are only $16{,}384 \times 768 = 12.58\text{M}$ ($14.28\%$ of the model) while still achieving \texttt{3.785} bytes/token compression and fitting natively in \texttt{uint16} shards.
+    \item \textbf{Alternatives:} (1) \emph{32,000--32,768} (Llama-1/2 standard; would consume 25.2M params---25\% of an 88M model); (2) \emph{50,257} (GPT-2 standard; 38.6M embedding params); (3) \emph{100K--128K} (Llama-3 / GPT-4 standard for multilingual 8B+ models where embedding cost amortizes).
+\end{itemize}
+
+\subsubsection{Layers, Heads \& KV-Heads ($L, n_q, n_{\text{kv}}$)}
+\begin{itemize}
+    \item \textbf{What it does:} Controls network depth ($L$), number of parallel query attention subspaces ($n_q$), and number of shared key/value memory subspaces ($n_{\text{kv}}$).
+    \item \textbf{How it affects training/model:} Too shallow limits multi-step reasoning; too deep with narrow width hurts GPU tensor-core utilization and optimization stability. Setting $n_{\text{kv}} = n_q$ wastes KV-cache RAM; setting $n_{\text{kv}} = 1$ (MQA) risks capacity loss if head sharing is too aggressive.
+    \item \textbf{Our chosen option:} $L=12, d_{\text{model}}=768, n_q=12, n_{\text{kv}}=4$ (3:1 GQA). Empirically validated against MHA-12 in Section~\ref{sec:results}: identical quality within 0.07 PPL at $3\times$ smaller KV cache.
+    \item \textbf{Alternatives:} (1) \emph{Standard MHA} ($n_{\text{kv}} = n_q = 12$: maximal KV capacity, $3\times$ KV memory); (2) \emph{Multi-Query Attention (MQA)} ($n_{\text{kv}} = 1$: minimal KV cache, $12\times$ reduction, slight quality/stability drop); (3) \emph{Multi-Head Latent Attention (MLA)} (DeepSeek-V2/V3 low-rank KV compression: extreme cache compression at higher projection complexity).
+\end{itemize}
+
+\subsubsection{Positional Encoding, Attention Variant, Normalization \& MLP Activation}
+To keep Section~\ref{sec:hyperparameters} comprehensive across architectural hyperparameters tested or supported in \texttt{src/nanoforge/config.py}:
+\begin{itemize}
+    \item \textbf{Positional Encoding (\texttt{pos\_encoding = rope}, $\theta=10{,}000$):} Injects relative position via 2D rotations. \emph{Too rigid} (learned absolute tables) fails past $T_{\max}$; \emph{wrong base $\theta$} degrades either local resolution or long-range extrapolation. Alternatives: \emph{Learned Absolute Embeddings} (GPT-2 style; tested in Ablation 1, inferior by $+0.93$ PPL and cannot extrapolate), \emph{ALiBi} (linear attention biases by distance; zero params, smooth extrapolation, slightly less expressive for code), \emph{NoPE} (relying purely on causal masking; requires specific scale/data tuning).
+    \item \textbf{MLP Activation (\texttt{mlp\_type = swiglu}):} Gated SiLU multiplication ($d_{\text{ff}}=2048$). Alternative activations: \emph{GELU} (supported in \texttt{GELUMLP}, smooth two-matrix MLP, slightly worse perplexity per FLOP), \emph{ReLU$^2$} (sparse activations, very fast on certain accelerators), \emph{GeGLU} (GELU gate instead of SiLU; nearly identical quality to SwiGLU).
+    \item \textbf{Normalization (\texttt{RMSNorm}, $\epsilon=10^{-6}$):} Rescales residual vectors without mean-centering. Alternatives: \emph{LayerNorm} (adds mean centering + bias; extra ops with negligible gain), \emph{DeepNorm} (scales residual skip connections for 100+ layer Post-Norm models), \emph{QK-Norm} (normalizes $Q$ and $K$ before attention dot products; helpful at $>1$B scale or very high LR to stop logit explosion).
+\end{itemize}
+
+\subsubsection{Code-to-Prose Data Mixture Ratio}
+\begin{itemize}
+    \item \textbf{What it does:} Controls the exact token proportion drawn from Python source code versus educational English text (\texttt{--code-ratio 0.70}).
+    \item \textbf{How it affects training/model:} 100\% raw code hurts natural-language instruction following and docstring comprehension; 100\% general web text leaves Python syntax and algorithmic idioms weak at 88M scale.
+    \item \textbf{Our chosen option:} \texttt{70\% codeparrot-clean / 30\% fineweb-edu}. Measured split across 1.80B train tokens: \texttt{1,260,009,101} code tokens (\texttt{70.0005\%}) and \texttt{539,997,208} educational prose tokens (\texttt{29.9995\%}).
+    \item \textbf{Alternatives:} (1) \emph{50/50 Balanced Mix} (better general chat fluency, weaker code density); (2) \emph{85/15 Code-Heavy Mix} (stronger boilerplate Python completion, weaker instruction understanding); (3) \emph{Two-Stage Annealing} (train 80\% general + 20\% code early, then anneal final 10\% on high-density code + synthetic math/textbooks).
+\end{itemize}
+
+\subsection{Pretraining Optimization Hyperparameters}
+
+\subsubsection{Micro-Batch Size, Gradient Accumulation \& Effective Batch Size}
+\begin{itemize}
+    \item \textbf{What it does:} Micro-batch size ($B=32$) is how many sequences run on the GPU at once; gradient accumulation (\texttt{grad\_accum\_steps = 8}) sums gradients over 8 micro-batches before taking one optimizer step, yielding $32 \times 8 \times 1{,}024 = \mathbf{262{,}144}$ tokens per update.
+    \item \textbf{How it affects training/model:} Too small an effective batch gives noisy gradients that bounce around; too huge an effective batch (without scaling LR) wastes tokens because each step averages away useful signal (passing the critical batch size). Too large a micro-batch triggers Out-Of-Memory (OOM) errors.
+    \item \textbf{Our chosen option:} $B=32 \times 8 = 256$ sequences (\texttt{262,144 tok/step}). Fits comfortably in \texttt{15.64 GB} peak VRAM on A100 while delivering clean, low-noise updates over \texttt{6,870} steps.
+    \item \textbf{Alternatives:} (1) \emph{$64 \times 4$} (fewer Python loop iterations, higher activation VRAM); (2) \emph{$16 \times 16$} (lower VRAM footprint at the cost of smaller matmul occupancy); (3) \emph{Batch-size warmup} (start at 64K tokens/step early when gradient noise helps escape saddles, ramp to 512K+ tokens later).
+\end{itemize}
+
+\subsubsection{Peak Learning Rate (\texttt{max\_lr}), Minimum LR (\texttt{min\_lr}) \& Warmup Steps}
+\begin{itemize}
+    \item \textbf{What it does:} Learning rate scales how aggressively weights move opposite the gradient. Warmup ramps LR smoothly from near zero up to \texttt{max\_lr} over the first steps; \texttt{min\_lr} sets the final floor at the end of training.
+    \item \textbf{How it affects training/model:} \texttt{max\_lr} too high causes loss spikes, gradient explosion, or divergence; too low leaves the model underfit after 1.80B tokens. Skipping warmup causes Adam's early second-moment estimates to overreact to random initialization gradients. \texttt{min\_lr} at $0$ can overly freeze weights, while too high a floor prevents fine settling.
+    \item \textbf{Our chosen option:} \texttt{warmup\_steps = 350} ($\approx 5.1\%$ of steps), \texttt{max\_lr = 6.0e-4}, \texttt{min\_lr = 6.0e-5} ($10\%$ of peak). Standard Chinchilla/GPT-3 range for $\sim 100$M-scale transformers, yielding steady gradient norms (\texttt{0.20--0.30}) through step 6,870.
+    \item \textbf{Alternatives:} (1) \emph{$\mu$P (Maximal Update Parameterization)} (decouples per-layer LRs so optimal LR transfers directly from a 4M proxy to 88M+); (2) \emph{Zero decay floor (\texttt{min\_lr = 0})} (used in fine-tuning or final single-horizon runs); (3) \emph{Higher peak with QK-Norm (\texttt{1e-3})} (faster early descent if attention logit growth is normalized).
+\end{itemize}
+
+\subsubsection{Learning Rate Schedule (Cosine Decay)}
+\begin{itemize}
+    \item \textbf{What it does:} Defines the curve LR follows from peak down to minimum across \texttt{max\_steps}:
+    \begin{equation}
+    \eta(t) = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\!\left(1 + \cos\!\left(\pi \frac{t - T_{\text{warm}}}{T_{\max} - T_{\text{warm}}}\right)\right), \qquad t \ge T_{\text{warm}}.
+    \end{equation}
+    \item \textbf{How it affects training/model:} Decaying too early stalls feature learning; never decaying prevents the optimizer from settling into sharp validation minima.
+    \item \textbf{Our chosen option:} Single-cycle cosine decay matched to \texttt{max\_steps = 6870}. Importantly, both 300M-token ablations keep \texttt{max\_steps = 6870} and halt via \texttt{stop\_at\_step = 1145} so their LR curve at 300M tokens matches \texttt{base\_88m} bit-for-bit.
+    \item \textbf{Alternatives:} (1) \emph{Warmup-Stable-Decay (WSD / Trapezoidal)} (holds constant peak LR so checkpoints can branch or extend indefinitely without committing to \texttt{max\_steps} upfront, then decays over the last 10--20\%); (2) \emph{Linear Decay} (decays straight down to zero; surprisingly competitive with cosine); (3) \emph{Constant LR} (never settles into sharp valleys; usually $+0.05$ to $+0.15$ worse validation loss).
+\end{itemize}
+
+\subsubsection{Optimizer, Momentum Betas, Weight Decay \& Gradient Clipping}
+\begin{itemize}
+    \item \textbf{AdamW ($\beta_1 = 0.9, \beta_2 = 0.95$):} AdamW tracks an exponential moving average of gradients ($\beta_1$) and squared gradients ($\beta_2$) to adapt step sizes per weight while applying weight decay separately from gradient scaling. Using $\beta_2 = 0.95$ instead of PyTorch's default $0.999$ allows faster adaptation to rare sudden spikes in code/text batches. \emph{Alternatives:} \emph{SGD with Momentum} (fails badly on Transformers due to stark gradient scale differences between embeddings and attention blocks), \emph{Lion} (sign-based momentum optimizer, lower memory footprint, trickier LR tuning), \emph{Muon / Adafactor} (matrix-orthogonalized updates or factored second moments for memory-constrained scaling).
+    \item \textbf{2D-Only Weight Decay (\texttt{weight\_decay = 0.1}):} Gently shrinks matrix weights toward zero each step to keep activations bounded and discourage overfitting. Crucially, \texttt{configure\_optimizers} sets \texttt{wd=0.1} strictly on 2D+ weight matrices and \texttt{wd=0.0} on 1D \texttt{RMSNorm} gains (shrinking norm weights toward zero fights normalization!). \emph{Alternatives:} \emph{Lower decay (\texttt{0.01})} (used when training on infinite multi-trillion unique tokens with low repetition), \emph{Decoupled zero-decay on embeddings} (sometimes used in giant vocabularies), \emph{Adam with L2 penalty} (breaks adaptive step invariance; strictly inferior to AdamW).
+    \item \textbf{Gradient Clipping (\texttt{grad\_clip = 1.0}):} Computes the global L2 norm across all parameter gradients and scales them down proportionally if $\|\mathbf{g}\|_2 > 1.0$. Prevents occasional corrupt or rare batches from blowing up weights. \emph{Alternatives:} \emph{Adaptive Gradient Clipping (AGC)} (clips per-tensor relative to weight norm), \emph{Value clipping} (distorts gradient direction), \emph{Skip-step on NaN/extreme spike} (discards outlier batches completely).
+\end{itemize}
+
+\subsubsection{Mixed Precision (\texttt{bfloat16})}
+\begin{itemize}
+    \item \textbf{What it does:} Runs matrix multiplications and activations in 16-bit Brain Float (\texttt{bfloat16}) instead of 32-bit float (\texttt{float32}), halving activation/weight bandwidth and unlocking Tensor Cores while keeping \texttt{float32} stability inside \texttt{RMSNorm}, RoPE, and loss reductions.
+    \item \textbf{How it affects training/model:} \texttt{float32} runs $>2\times$ slower and uses much more VRAM. Classic \texttt{float16} has only 5 exponent bits (max $\approx 65{,}504$), frequently overflowing and requiring dynamic loss scaling (\texttt{GradScaler}). \texttt{bfloat16} keeps the full 8 exponent bits of \texttt{float32} (range up to $3.4\times 10^{38}$), eliminating overflow without needing a scaler.
+    \item \textbf{Our chosen option:} \texttt{dtype = bfloat16} with \texttt{allow\_tf32 = True} and \texttt{torch.compile = true}.
+    \item \textbf{Alternatives:} (1) \emph{\texttt{float16} + \texttt{GradScaler}} (necessary on older Volta/Turing GPUs without native \texttt{bf16}); (2) \emph{\texttt{float32}} (exact reference baseline for CPU debugging and unit verification); (3) \emph{\texttt{FP8} (E4M3/E5M2)} (doubles Tensor Core throughput on Hopper/Blackwell GPUs at added quantization complexity).
+\end{itemize}
+
+\subsection{Supervised Fine-Tuning (SFT) Hyperparameters}
+
+\begin{itemize}
+    \item \textbf{Epochs (\texttt{epochs = 2}, \texttt{1,026} steps):} Full passes over the \texttt{16,414} curated coding conversations. Too few epochs ($<1$) leaves formatting incomplete; too many ($>3\text{--}5$) causes memorization of the small SFT set and sharp validation overfitting. \emph{Alternatives:} \emph{1 epoch} (safer on huge 100K+ SFT datasets), \emph{3 epochs with cosine restart} (if dataset diversity is broad), \emph{Early stopping on quarter-epoch validation} (our \texttt{best.pt} mechanism automatically guards against Epoch-2 overfitting).
+    \item \textbf{SFT Learning Rate (\texttt{max\_lr = 3.0e-5} $\rightarrow$ \texttt{0.0}, \texttt{warmup\_ratio = 0.1}):} $20\times$ smaller than pretraining peak LR. High SFT LR wipes out pretrained Python knowledge (catastrophic forgetting); tiny LR fails to teach new \texttt{<|end\_turn|>} stop behavior. \emph{Alternatives:} \emph{1e-5} (ultra-conservative alignment), \emph{5e-5} (more aggressive formatting shift), \emph{LoRA / QLoRA} (freezes base weights and trains low-rank adapters; popular on $>7$B models, unnecessary at 88M).
+    \item \textbf{SFT Effective Batch Size ($8 \times 4 = 32$ sequences):} Smaller than pretraining because the dataset is 16.4K examples and requires ~500 gradient updates per epoch to adapt behavior smoothly. \emph{Alternatives:} \emph{Batch 16} (noisier step-level trajectories, more steps/epoch), \emph{Batch 64--128} (smoother updates, fewer total steps unless epochs increase), \emph{Sequence Packing} (packs multiple short Q\&As into one 1,024-token block with block-diagonal attention masks to eliminate padding waste).
+    \item \textbf{Prompt Loss Masking (\texttt{ignore\_index = -100}):} Sets target labels on system/user prompt tokens (up through \texttt{<|assistant|>}) to \texttt{-100} so PyTorch cross-entropy ignores them and trains strictly on assistant code responses ($67.7\%$ of SFT train tokens, $68.5\%$ of validation tokens). \emph{Alternatives:} \emph{Unmasked full-sequence SFT} (wastes capacity memorizing user prompts), \emph{Weighted prompt loss (e.g., $0.1\times$)} (occasionally used on multi-turn synthetic data), \emph{DPO / GRPO preference optimization} (trains beyond imitation using pass/fail compiler feedback).
+\end{itemize}
+
+\subsection{Decoding \& Inference Hyperparameters}
+
+\begin{itemize}
+    \item \textbf{Greedy Decoding (\texttt{do\_sample = False}, $T=0$):} Always picks the single highest-probability next token ($\arg\max$). Deterministic and repeatable for \texttt{pass@1} benchmarks, though prone to repetitive loops on small underconfident models. \emph{Alternatives:} \emph{Beam search} (tracks top-$B$ hypotheses; great for translation, overly generic for code), \emph{Contrastive decoding} (penalizes degenerate high-probability tokens using a smaller amateur model).
+    \item \textbf{Temperature ($\tau$):} Divides logits by $\tau$ before softmax ($\text{softmax}(z / \tau)$). Low $\tau \in [0.1, 0.3]$ sharpens confidence for deterministic coding (\texttt{generate.py} CLI default \texttt{0.2}); higher $\tau = 0.8$ (used in \texttt{eval\_python.py} \texttt{pass@5}) unlocks diverse candidate implementations; $\tau > 1.2$ injects syntax noise. \emph{Alternatives:} \emph{Min-P sampling} (truncates tokens below $p_{\min} \cdot p_{\max}$, often beating fixed temperature), \emph{Typical sampling} (picks tokens near expected entropy), \emph{Dynamic temperature} (low temp on syntax tokens, higher temp on logic choices).
+    \item \textbf{Top-$k$ (\texttt{top\_k = 50}) \& Top-$p$ / Nucleus (\texttt{top\_p = 0.95}):} Top-$k$ keeps only the 50 highest-scoring candidate tokens; Top-$p$ keeps the smallest dynamic set of top tokens whose probabilities sum to $\ge 95\%$, cutting off the bizarre long tail while preserving freedom when multiple valid code lines exist. Together (\texttt{k=50, p=0.95}), they prevent catastrophic wild tokens during \texttt{pass@5} sampling. \emph{Alternatives:} \emph{Top-$k$ alone} (too rigid when confidence is flat or peaked), \emph{Top-$p$ alone} (adapts dynamically without fixed count cap), \emph{Min-$p$ + Repetition Penalty} (blocks loops like repeated \texttt{print} lines).
+\end{itemize}
+
+% ==============================================================================
+% SECTION 5: 7 MILESTONES
+% ==============================================================================
+\section{Dividing the Project into 7 Verifiable Milestones}
+\label{sec:milestones}
+
+Training an LLM end-to-end without intermediate verification gates is fragile: a subtle off-by-one shift in label alignment, a leaky attention mask, or a broken RNG restore can let loss curves drop smoothly while silently producing garbage models. Dividing \texttt{nano-forge} into \textbf{7 strict milestones} ensured every subsystem passed deterministic correctness checks before downstream stages depended on it.
+
+\begin{description}[style=nextline,leftmargin=0.4cm,font=\bfseries\color{primary}]
+
+\item[Milestone 1 --- Repository Design \& Custom Tokenizer]
+\emph{Objective:} Establish a clean modular Python package (\texttt{src/nanoforge/}) and train a lossless, Python-aware 16,384-vocab Byte-Level BPE tokenizer.\\
+\emph{Technical Work:} Created package layout, YAML dataclasses (\texttt{src/nanoforge/config.py}), \texttt{SPECIAL\_TOKENS} mapping (\texttt{16376--16383}), pure-Python \texttt{ByteLevelBPE} and Rust-accelerated \texttt{FastBPETokenizer} (\texttt{bpe.py}), and stratified 70/30 trainer (\texttt{train\_vocab.py}).\\
+\emph{Verification Gate:} Unit tests (\texttt{tests/test\_tokenizer.py}) verified lossless UTF-8 round-trips across Python indentation, Windows CRLF newlines, regex literals, and non-ASCII/emoji strings, plus strict special-token isolation and \emph{exact token-ID parity} between Python and Rust backends.\\
+\emph{Deliverable:} \texttt{artifacts/tokenizer/} (\texttt{vocab.json}: 16,376 entries, \texttt{merges.txt}: 16,120 merges, \texttt{tokenizer.json}, \texttt{meta.json}) achieving \texttt{3.7847} bytes/token.
+
+\item[Milestone 2 --- Dataset Curation, Filtering \& Binary Sharding]
+\emph{Objective:} Stream, filter, tokenize, and shard \textbf{1.80B} training tokens and \textbf{20M} unseen validation tokens into zero-copy binary files.\\
+\emph{Technical Work:} Implemented \texttt{prepare\_shards.py} (\texttt{passes\_quality\_filter}, resilient HF stream retry with cursor tracking, \texttt{\_InterleavedTokenStream} enforcing 70\% code / 30\% prose) and \texttt{sft\_dataset.py} (SHA-256 prompt deduplication, \texttt{ast.parse()} validation, 95/5 split). Resolved an interpreter hang on background Arrow/HTTP threads by calling \texttt{os.fsync()} on written shards/JSONLs and verifying non-empty outputs before clean exit.\\
+\emph{Verification Gate:} Verified SHA-256 checksums across all 37 binary shards in \texttt{artifacts/shards/manifest.json} (\texttt{1,800,000,000} train tokens across \texttt{993,485} docs; \texttt{20,000,000} val tokens across \texttt{10,774} docs written first from stream head) and confirmed \texttt{16,595} train / \texttt{873} val SFT rows.\\
+\emph{Deliverable:} \texttt{3.64 GB} of verified \texttt{uint16} shards (\texttt{train\_000..035.bin}, \texttt{val\_000.bin}) and \texttt{artifacts/sft\_data/\{train,val\}\_sft.jsonl}.
+
+\item[Milestone 3 --- Transformer Implementation \& Unit Verification]
+\emph{Objective:} Implement the complete \texttt{NanoForgeLM} architecture, optimizer partitioning, deterministic dataloader, training loop, and offline smoke pipeline.\\
+\emph{Technical Work:} Built \texttt{RMSNorm}, \texttt{RotaryEmbedding}, \texttt{CausalSelfAttention}, \texttt{KVCache}, \texttt{SwiGLUMLP}/\texttt{GELUMLP}, \texttt{ShardedMemmapDataset}, \texttt{ResumablePermutationSampler}, \texttt{pretrain.py}, and \texttt{generate.py}.\\
+\emph{Verification Gate:} Full 5-step smoke test (\texttt{scripts/run\_smoke\_test.sh}) plus \texttt{pytest} checks verifying exact parameter counts (\texttt{88,099,584}), causal perturbation/gradient isolation (\texttt{test\_causal\_mask.py}), KV-cache equivalence within \texttt{1e-4} across RoPE-GQA, RoPE-MHA, and LearnedPos-GQA (\texttt{test\_kv\_cache.py}), cosine schedule accuracy, 2D-only weight decay grouping, and single-batch overfitting.\\
+\emph{Deliverable:} Fully tested \texttt{nanoforge} modeling and training codebase ready for multi-hour GPU runs.
+
+\item[Milestone 4 --- 1.80B-Token Baseline Pretraining]
+\emph{Objective:} Pretrain \texttt{base\_88m} across \textbf{6,870 steps} (\texttt{1,800,929,280} tokens) with bit-exact checkpoint/resume support.\\
+\emph{Technical Work:} Ran \texttt{bfloat16} training with \texttt{torch.compile}, cosine LR (\texttt{6e-4 $\rightarrow$ 6e-5}), 350 warmup steps, and atomic checkpoint replacement (\texttt{os.replace}). Caught and fixed a critical resume bug (\texttt{restore\_rng\_state} failed when checkpoints loaded onto CUDA converted RNG tensors from CPU \texttt{uint8} \texttt{ByteTensor}s---fixed via \texttt{\_to\_cpu\_byte\_tensor()} and guarded by \texttt{test\_restore\_rng\_state\_round\_trip}) as well as \texttt{\_orig\_mod.} prefix stripping for compiled checkpoints.\\
+\emph{Verification Gate:} Monitored loss finiteness, gradient norms ($\approx 0.20$), steady throughput (\texttt{241,399 tok/s}, \texttt{35.1\%} MFU), and held-out validation perplexity at milestone checkpoints (\texttt{1,145}, \texttt{3,435}, \texttt{6,870}).\\
+\emph{Deliverable:} Converged \texttt{base\_88m} checkpoints (\texttt{step\_001145.pt}, \texttt{step\_003435.pt}, \texttt{step\_006870.pt}) reaching \textbf{1.8541} validation loss (\textbf{6.39} PPL, \textbf{0.7068} BPB) and \texttt{artifacts/metrics/base\_88m\_metrics.jsonl}.
+
+\item[Milestone 5 --- Controlled Architectural Ablations]
+\emph{Objective:} Empirically justify RoPE and 3:1 GQA against classical Learned Absolute Positional Embeddings and full 12-head MHA under identical training conditions.\\
+\emph{Technical Work:} Executed \texttt{ablation\_learned\_pos.yaml} and \texttt{ablation\_mha.yaml} for \texttt{1,145} steps (\texttt{300,154,880} tokens) with matched \texttt{6,870}-step cosine schedule, \texttt{seed=42}, and identical data stream order.\\
+\emph{Verification Gate:} Logged identical 25-step train and 250-step validation checkpoints through step 1,145 and verified apples-to-apples comparisons against \texttt{base\_88m/step\_001145.pt}.\\
+\emph{Deliverable:} Ablation checkpoints (\texttt{1,145} steps each) and \texttt{artifacts/metrics/ablation\_*\_metrics.jsonl} proving RoPE's $-0.93$ PPL gain and GQA-4's $3.00\times$ KV efficiency.
+
+\item[Milestone 6 --- Supervised Instruction Fine-Tuning (SFT)]
+\emph{Objective:} Transform \texttt{base\_88m/step\_006870.pt} into an instruction-following Python coding assistant that responds concisely and terminates cleanly at \texttt{<|end\_turn|>}.\\
+\emph{Technical Work:} Aligned \texttt{configs/sft\_python.yaml} (\texttt{eval\_fraction=0.25}, \texttt{weight\_decay=0.1}, \texttt{max\_lr=3e-5}) and executed 2 epochs (\texttt{1,026} steps, \texttt{16,414} train / \texttt{866} val conversations) with prompt loss masked to \texttt{-100}. Caught and fixed CPU-first checkpoint staging to prevent double VRAM spikes during initialization, and added explicit tests in \texttt{tests/test\_sft\_masking.py}.\\
+\emph{Verification Gate:} Quarter-epoch validation confirmed monotonic improvement across all 8 checkpoints (\texttt{val\_loss 1.9503 $\rightarrow$ 0.9438}, \texttt{val\_ppl 7.03 $\rightarrow$ 2.57}) with qualitative generation confirming clean \texttt{<|end\_turn|>} termination replacing base repetition loops.\\
+\emph{Deliverable:} \texttt{sft\_python/best.pt}, \texttt{sft\_python/final.pt}, and \texttt{artifacts/metrics/sft\_python\_metrics.jsonl}.
+
+\item[Milestone 7 --- Deterministic Evaluation, Systems Profiling \& Documentation]
+\emph{Objective:} Quantify generalization, functional Python execution, and inference systems behavior, and lock down tests, lint, plots, and documentation.\\
+\emph{Technical Work:} Implemented and executed \texttt{benchmarks/eval\_ppl\_bpb.py} (native $T=1{,}024$ + $T=1{,}536$ RoPE extrapolation), \texttt{benchmarks/eval\_python.py} (50-task isolated subprocess sandbox), \texttt{benchmarks/profile\_kv.py} (KV-cache ON/OFF at $B \in \{1, 8\}$ and GQA-4 vs.\ MHA-12 at $B=32$), and \texttt{benchmarks/plot\_metrics.py}, plus \texttt{tests/test\_benchmarks.py}.\\
+\emph{Verification Gate:} \texttt{21/21} \texttt{pytest} tests passing, \texttt{ruff check .} reporting 0 issues, and cross-checked JSON/Markdown benchmark artifacts.\\
+\emph{Deliverable:} \texttt{benchmarks/reports/*.json}, \texttt{*.md}, statistical charts, repository documentation, and this comprehensive technical report.
+
+\end{description}
+
+% ==============================================================================
+% SECTION 6: RESULTS, STATISTICAL GRAPHS & ERROR ANALYSIS
+% ==============================================================================
+\section{Experimental Results, Statistical Graphs \& Error Analysis}
+\label{sec:results}
+
+Every result reported below comes directly from logged \texttt{JSONL} metrics and deterministic benchmark outputs stored in \texttt{artifacts/metrics/} and \texttt{benchmarks/reports/}.
+
+\subsection{Pretraining Convergence Across 1.80B Tokens}
+
+\begin{simplewords}[Understanding Loss, Perplexity, and Bits-Per-Byte]
+\textbf{Cross-entropy loss} measures how surprised the model is by the next token (lower means better predictions). \textbf{Perplexity} ($\text{PPL} = e^{\text{loss}}$) translates that surprise into an intuitive branching factor: a perplexity of \textbf{6.39} means that on average across unseen Python code and technical prose, the model narrows 16,384 possible next tokens down to roughly 6 equally plausible choices. Because different tokenizers split words differently, \textbf{Bits-Per-Byte (BPB)} converts total surprise into bits divided by exact UTF-8 bytes so models can be compared fairly across any vocabulary size.
+\end{simplewords}
+
+Over \textbf{6,870 steps} (\texttt{1,800,929,280} training tokens), \texttt{base\_88m} converged smoothly without loss spikes or gradient explosions. Across steady-state training, the model sustained a mean throughput of \textbf{241,399 tok/s} (\textbf{35.1\%} Model FLOPs Utilization on A100-SXM4-40GB) at \textbf{15.64 GB} peak VRAM. Figure~\ref{fig:pretrain} and Table~\ref{tab:pretrain-milestones} trace convergence from initialization through completion.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_pretrain_convergence.pdf}
+    \caption{Baseline \texttt{base\_88m} pretraining convergence over 1.80B tokens: (A) training and held-out validation cross-entropy loss; (B) validation perplexity on a logarithmic scale showing milestone evaluations at 300M, 900M, and 1.80B tokens.}
+    \label{fig:pretrain}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Pretraining progression of \texttt{base\_88m} across key training milestones (\texttt{262,144} tokens/step).}
+\label{tab:pretrain-milestones}
+\small
+\begin{tabularx}{\textwidth}{@{}R{1.2cm}R{2.1cm}R{1.5cm}R{1.6cm}R{1.6cm}R{1.5cm}R{1.5cm}Y@{}}
+\toprule
+\textbf{Step} & \textbf{Tokens Seen} & \textbf{LR} & \textbf{Train Loss} & \textbf{Val Loss} & \textbf{Val PPL} & \textbf{Val BPB} & \textbf{Grad Norm / Speed} \\
+\midrule
+1 & 262,144 & \texttt{1.71e-6} & 9.8620 & --- & --- & --- & \texttt{4.29} (warmup start) \\
+25 & 6.55M & \texttt{4.29e-5} & 8.5574 & --- & --- & --- & \texttt{1.62} / \texttt{244,809 tok/s} \\
+250 & 65.54M & \texttt{4.29e-4} & 4.2711 & 4.2520 & 70.25 & --- & \texttt{0.94} / \texttt{242,768 tok/s} \\
+1,145 & 300.15M & \texttt{5.80e-4} & 2.3282 & 2.3434 & 10.42 & 0.8933 & \texttt{0.28} / \texttt{243,160 tok/s} \\
+3,435 & 900.46M & \texttt{3.53e-4} & 1.9939 & 2.0084 & 7.45 & --- & \texttt{0.20} / \texttt{243,001 tok/s} \\
+6,870 & 1,800.93M & \texttt{6.00e-5} & 1.8547 & \textbf{1.8541} & \textbf{6.39} & \textbf{0.7068} & \texttt{0.21} / \texttt{242,934 tok/s} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Note on metric precision:} Online training validation (\texttt{pretrain.py}) logs \texttt{val\_loss = 1.8540} (\texttt{6.385} PPL) at step 6,870; standardized \texttt{float64}-accumulated evaluation (\texttt{eval\_ppl\_bpb.py} across \texttt{6,553,600} tokens of \texttt{val\_000.bin}) yields \texttt{val\_loss = 1.8541}, \texttt{val\_ppl = 6.39}, and \texttt{val\_bpb = 0.7068}.
+
+\subsection{Controlled 300M-Token Ablation Study}
+
+To test whether RoPE and 3:1 GQA genuinely earn their complexity at 88M scale, both ablations were trained to step \texttt{1,145} (\texttt{300.15M} tokens) using the identical seed (\texttt{42}), data order, and \texttt{6,870}-step cosine learning rate trajectory. Figure~\ref{fig:ablations} and Table~\ref{tab:ablations} summarize the three-way comparison.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_ablation_300m.pdf}
+    \caption{Controlled 300M-token ablation comparing \texttt{base\_88m} (RoPE + GQA-4), \texttt{ablation\_learned\_pos}, and \texttt{ablation\_mha}: (A) training loss from step 25 to 1,145; (B) held-out validation perplexity on log scale.}
+    \label{fig:ablations}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Three-way controlled ablation at 300.15M tokens (step 1,145, $T=1{,}024$, \texttt{val\_000.bin}).}
+\label{tab:ablations}
+\small
+\begin{tabularx}{\textwidth}{@{}L{4.0cm}R{1.7cm}R{1.5cm}R{1.4cm}R{1.2cm}R{1.4cm}R{1.7cm}Y@{}}
+\toprule
+\textbf{Variant} & \textbf{Params} & \textbf{Train Loss} & \textbf{Val Loss} & \textbf{Val PPL} & \textbf{Val BPB} & \textbf{Mean Tok/s} & \textbf{Peak VRAM} \\
+\midrule
+\textbf{Base 88M (RoPE + GQA-4)} & 88,099,584 & 2.3282 & 2.3434 & 10.42 & 0.8933 & 241,399 & 15.64 GB \\
+\textbf{Ablation 1 (Learned Pos)} & 88,886,016 & 2.4158 & 2.4293 & 11.35 & 0.9260 & \textbf{242,484} & \textbf{14.82 GB} \\
+\textbf{Ablation 2 (MHA-12)} & 97,536,768 & \textbf{2.3259} & \textbf{2.3366} & \textbf{10.35} & \textbf{0.8907} & 224,710 & 15.48 GB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Key Ablation Findings:}
+\begin{enumerate}
+    \item \textbf{RoPE decisively outperforms Learned Absolute Embeddings:} Even strictly inside the trained 1,024-token window, RoPE beats learned positional embeddings by \textbf{$-0.93$ PPL} (\texttt{10.42} vs.\ \texttt{11.35}) and \textbf{$-0.0327$ BPB} while requiring \textbf{786,432 fewer parameters}. In Python code, relative offsets (such as indentation depth and matching blocks) matter far more than absolute line indices from the top of the file.
+    \item \textbf{GQA-4 captures 99.3\% of MHA-12 quality at one-third the KV cache:} Tripling the KV heads from 4 to 12 adds \texttt{9.44M} parameters ($+10.7\%$) and slows training throughput by \textbf{$-6.9\%$} (\texttt{224,710} vs.\ \texttt{241,399 tok/s}), yet improves validation perplexity by a negligible \textbf{$-0.07$ PPL} (\texttt{10.35} vs.\ \texttt{10.42}). GQA-4 is unambiguously superior on the quality-per-byte Pareto frontier.
+\end{enumerate}
+
+\subsection{RoPE Context Length Extrapolation ($T=1{,}024$ vs.\ $T=1{,}536$)}
+
+Evaluating all five checkpoints on $1.5\times$ longer unseen validation sequences ($T=1{,}536$, \texttt{6,537,216} tokens) exposes a stark architectural divide (Figure~\ref{fig:rope-extrap} and Table~\ref{tab:rope-extrap}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_rope_extrapolation.pdf}
+    \caption{Context-length extrapolation evaluation on \texttt{val\_000.bin}: (A) full-sequence perplexity at $T=1{,}024$ vs.\ $T=1{,}536$ (learned positional embeddings fail with \texttt{ValueError}); (B) internal position-slice PPL showing prefix preservation ($[0:1024]$) vs.\ unseen-position degradation ($[1024:1536]$).}
+    \label{fig:rope-extrap}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Held-out perplexity, BPB, and internal slice breakdown at $T=1{,}024$ and $T=1{,}536$ (\texttt{val\_000.bin}).}
+\label{tab:rope-extrap}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.9cm}L{1.3cm}R{1.6cm}R{1.6cm}R{1.9cm}R{1.9cm}Y@{}}
+\toprule
+\textbf{Checkpoint} & \textbf{Pos Enc} & \textbf{$T{=}1024$ PPL} & \textbf{$T{=}1536$ PPL} & \textbf{Prefix $[0:1024]$} & \textbf{Extrap $[1024:1536]$} & \textbf{$T{=}1536$ BPB} \\
+\midrule
+\texttt{ablation\_learned\_pos} (300M) & \texttt{learned} & 11.35 & \textcolor{crimson}{\textbf{unsupported}} & --- & --- & --- \\
+\texttt{base\_88m} (300M) & \texttt{rope} & 10.42 & 11.43 & 10.39 & 13.82 & 0.9289 \\
+\texttt{ablation\_mha} (300M) & \texttt{rope} & 10.35 & 11.36 & 10.32 & 13.77 & 0.9267 \\
+\texttt{base\_88m} (1.80B) & \texttt{rope} & \textbf{6.39} & \textbf{7.97} & \textbf{6.38} & \textbf{12.44} & \textbf{0.7915} \\
+\texttt{sft\_python} (2-ep) & \texttt{rope} & 7.02 & 8.92 & 7.01 & 14.45 & 0.8345 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Learned positional embeddings cannot evaluate a single token past position 1,024 because their lookup table ends at index 1,023 (\texttt{ValueError}). By contrast, unscaled RoPE preserves prefix perplexity almost identically (\textbf{6.38} on $[0:1024]$ inside $T=1{,}536$ vs.\ \textbf{6.39} natively) and degrades smoothly to \textbf{12.44} on unseen positions $[1024:1536]$, giving an overall $T=1{,}536$ perplexity of \textbf{7.97}.
+
+\subsection{Two-Epoch SFT Convergence}
+
+During \texttt{sft\_python} fine-tuning, response-only validation loss was tracked every quarter-epoch across all \texttt{866} held-out Python conversations (\texttt{95,549} response tokens out of \texttt{139,502} total tokens). As shown in Figure~\ref{fig:sft-loss} and Table~\ref{tab:sft-curve}, validation loss dropped rapidly during the first quarter-epoch (\texttt{1.9503 $\rightarrow$ 1.1025}, PPL \texttt{7.03 $\rightarrow$ 3.01}) as the model mastered instruction formatting and \texttt{<|end\_turn|>} termination, then decayed monotonically across every single checkpoint through Epoch 2.00 (\textbf{0.9438} loss, \textbf{2.57} PPL) with zero overfitting.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_sft_convergence.pdf}
+    \caption{Two-epoch Python SFT convergence (\texttt{sft\_python}): (A) response-only training and validation cross-entropy loss; (B) quarter-epoch validation perplexity showing monotonic improvement through Epoch 2.00.}
+    \label{fig:sft-loss}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Quarter-epoch SFT progression on \texttt{866} held-out validation conversations (\texttt{mask = -100} on prompt tokens).}
+\label{tab:sft-curve}
+\small
+\begin{tabularx}{\textwidth}{@{}R{1.4cm}R{1.2cm}R{1.9cm}R{1.9cm}R{1.9cm}R{1.5cm}Y@{}}
+\toprule
+\textbf{Epoch} & \textbf{Step} & \textbf{LR} & \textbf{Window Train Loss} & \textbf{Val Loss} & \textbf{Val PPL} & \textbf{Checkpoint Action} \\
+\midrule
+0.00 & 0 & \texttt{0.00e+00} & --- & 1.9503 & 7.03 & Baseline before SFT \\
+0.25 & 128 & \texttt{2.99e-05} & 1.3100 & 1.1025 & 3.01 & Saved \texttt{best.pt} \\
+0.50 & 256 & \texttt{2.80e-05} & 1.0452 & 1.0269 & 2.79 & Saved \texttt{best.pt} \\
+0.75 & 385 & \texttt{2.36e-05} & 0.9782 & 0.9898 & 2.69 & Saved \texttt{best.pt} \\
+1.00 & 513 & \texttt{1.76e-05} & 0.9390 & 0.9677 & 2.63 & Saved \texttt{best.pt} \\
+1.25 & 641 & \texttt{1.12e-05} & 0.8192 & 0.9564 & 2.60 & Saved \texttt{best.pt} \\
+1.50 & 769 & \texttt{5.41e-06} & 0.8091 & 0.9495 & 2.58 & Saved \texttt{best.pt} \\
+1.75 & 898 & \texttt{1.42e-06} & 0.7939 & 0.9447 & 2.57 & Saved \texttt{best.pt} \\
+2.00 & 1,026 & \texttt{8.67e-11} & 0.8000 & \textbf{0.9438} & \textbf{2.57} & Saved \texttt{best.pt} \& \texttt{final.pt} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{50-Task Python Sandbox Evaluation \& Failure Taxonomy}
+
+To measure real functional coding capability beyond perplexity, \texttt{benchmarks/eval\_python.py} evaluates both \texttt{base\_88m} and \texttt{sft\_python} on 50 deterministic Python function tasks (\texttt{py\_01}--\texttt{py\_50}) inside isolated Python subprocesses (\texttt{timeout = 2.5s}). Figure~\ref{fig:python-eval} and Table~\ref{tab:python-eval} compare the base and fine-tuned models.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig5_python_eval_taxonomy.pdf}
+    \caption{50-task deterministic Python benchmark comparing \texttt{base\_88m} and \texttt{sft\_python}: (A) AST validity, greedy \texttt{pass@1}, sampled \texttt{pass@5}, combined \texttt{pass@1 or 5}, and clean \texttt{<|end\_turn|>} stopping; (B) greedy \texttt{pass@1} failure-mode breakdown.}
+    \label{fig:python-eval}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{50-task Python sandbox execution results and greedy \texttt{pass@1} failure breakdown.}
+\label{tab:python-eval}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.8cm}R{1.4cm}R{1.5cm}R{1.5cm}R{1.6cm}R{1.8cm}Y@{}}
+\toprule
+\textbf{Checkpoint} & \textbf{AST Valid} & \textbf{pass@1} & \textbf{pass@5} & \textbf{pass@1 or 5} & \textbf{Clean Stop} & \textbf{Greedy Breakdown (Pass / Syn / Logic / Run)} \\
+\midrule
+\texttt{base\_88m} (1.80B) & 84.0\% (42) & 2.0\% (1) & 6.0\% (3) & 6.0\% (3) & 0/50 (0\%) & 1 Pass / 8 Syntax / 28 Logic / 13 Runtime \\
+\texttt{sft\_python} (2-ep) & \textbf{94.0\% (47)} & \textbf{12.0\% (6)} & \textbf{10.0\% (5)} & \textbf{16.0\% (8)} & \textbf{47/50 (94\%)} & 6 Pass / 3 Syntax / 16 Logic / 25 Runtime \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Critical Error Analysis \& Engineering Insights:}
+\begin{enumerate}
+    \item \textbf{Behavioral Transformation & Alignment Tax:} SFT delivers a \textbf{6$\times$ jump in greedy \texttt{pass@1}} (\texttt{2\% $\rightarrow$ 12\%}: solving \texttt{reverse\_string}, \texttt{factorial}, \texttt{is\_prime}, \texttt{count\_vowels}, \texttt{gcd}, and \texttt{longest\_word}), lifts \texttt{pass@1 or 5} from \texttt{6\% $\rightarrow$ 16\%} (adding \texttt{unique\_preserve\_order} and \texttt{count\_lines} under sampling), cuts syntax errors from \texttt{8 $\rightarrow$ 3}, and teaches clean \texttt{<|end\_turn|>} stopping on \textbf{47/50} tasks (vs.\ \textbf{0/50} for Base, cutting eval wall time from \texttt{250.6s} to \texttt{147.4s}). As expected, specializing on chat Python shifts generic \texttt{val\_000.bin} perplexity from \texttt{6.39 $\rightarrow$ 7.02} ($+0.0360$ BPB)---a textbook \emph{SFT alignment tax}.
+    \item \textbf{The \texttt{NameError} Discovery (12 of 25 SFT Runtime Errors):} Inspecting the 25 SFT runtime errors (\texttt{12 NameError}, \texttt{7 TypeError}, \texttt{4 RecursionError}, \texttt{1 ZeroDivisionError}, \texttt{1 EOFError}) reveals a specific dataset artifact inherited from \texttt{python\_code\_instructions\_18k\_alpaca}. In tasks like \texttt{py\_31} (\texttt{celsius\_to\_fahrenheit}) and \texttt{py\_35} (\texttt{remove\_none}), the model wrote a \emph{100\% logically correct} function body, then appended an unguarded top-level demo call (e.g., \texttt{print(celsius\_to\_fahrenheit(c))} or \texttt{print(remove\_none(items))}) that threw \texttt{NameError} upon import/execution. Six other \texttt{NameError}s came from emitting \texttt{List[...]} type hints without \texttt{from typing import List} (unlike Base's \texttt{TypeError}-dominated failures: \texttt{11 TypeError}, \texttt{1 RecursionError}, \texttt{1 ZeroDivisionError}).
+    \item \textbf{Greedy vs.\ Stochastic Decoding at 88M Scale:} Notice that \texttt{pass@5} ($10\%$) was slightly lower than greedy \texttt{pass@1} ($12\%$), even though combined \texttt{pass@1 or 5} reached \texttt{16\%}. On an 88M model whose probability mass is spread thinner than a 7B+ model, $T=0.8$ sampling rescues tasks where greedy fell into subtle traps (\texttt{py\_08}, \texttt{py\_41}) while occasionally injecting errors into greedy-passing tasks (\texttt{py\_06}, \texttt{py\_11}). Combining greedy decoding with low-temperature ($\tau \approx 0.2\text{--}0.4$) resampling achieves the highest pass yield.
+\end{enumerate}
+
+\subsection{Inference KV-Cache & GQA Systems Profiling}
+
+Finally, \texttt{benchmarks/profile\_kv.py} measures real GPU inference latency, throughput, and VRAM consumption on an NVIDIA A100-SXM4-40GB (\texttt{bfloat16}). Figure~\ref{fig:kv-profile} and Table~\ref{tab:kv-profile} highlight two fundamental systems lessons.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig6_kv_gqa_profiling.pdf}
+    \caption{Inference profiling on NVIDIA A100-SXM4-40GB (\texttt{bfloat16}): (A) KV-cache ON vs.\ OFF decode throughput at $B=8$ against the $B=1$ host kernel-launch ceiling ($\sim 76\text{ tok/s}$); (B) peak VRAM savings from KV caching at $B=8$; (C) GQA-4 vs.\ MHA-12 KV-cache allocation and peak VRAM at $B=32, T=1{,}024$.}
+    \label{fig:kv-profile}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{KV-cache ON vs.\ OFF ($B=1, B=8$, $128$ generated tokens) and GQA-4 vs.\ MHA-12 ($B=32, 512+512=1{,}024$).}
+\label{tab:kv-profile}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.5cm}L{2.2cm}R{1.4cm}R{1.8cm}R{1.8cm}R{1.5cm}Y@{}}
+\toprule
+\textbf{Experiment} & \textbf{Setting} & \textbf{TTFT (ms)} & \textbf{KV ON (tok/s)} & \textbf{KV OFF (tok/s)} & \textbf{Speedup} & \textbf{KV Mem / Peak VRAM} \\
+\midrule
+KV Ablation ($B=1$) & $P=128+128$ & 15.28 & 77.7 & 75.0 & 1.04$\times$ & 3.00 MB / 0.182 GB \\
+KV Ablation ($B=1$) & $P=1024+128$ & 15.14 & 75.7 & 75.5 & 1.00$\times$ & 13.50 MB / 0.223 GB \\
+\midrule
+KV Ablation ($B=8$) & $P=128+128$ & 15.30 & 585.1 & 589.1 & 0.99$\times$ & 24.00 MB / 0.233 vs.\ 0.303 GB \\
+KV Ablation ($B=8$) & $P=512+128$ & 16.06 & 572.4 & 561.5 & 1.02$\times$ & 60.00 MB / 0.373 vs.\ 0.495 GB \\
+KV Ablation ($B=8$) & $P=1024+128$ & 23.04 & \textbf{578.2} & 384.8 & \textbf{1.50$\times$} & 108.00 MB / \textbf{0.554} vs.\ 0.687 GB \\
+\midrule
+\textbf{GQA-4 (\texttt{base\_88m})} & $B=32, T=1024$ & \textbf{42.59} & 2,359.2 & --- & --- & \textbf{384.00 MB} / \textbf{1.098 GB} \\
+\textbf{MHA-12 (\texttt{ablation})} & $B=32, T=1024$ & 54.16 & 2,549.6 & --- & --- & 1,152.00 MB / 1.841 GB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{techbox}[Two Critical Systems Insights from Profiling]
+\begin{enumerate}
+    \item \textbf{Why KV Caching Looks ``Flat'' at $B=1$ ($\sim 76\text{ tok/s}$):} On an A100 40GB, matrix operations for an 88M model at batch size 1 take microseconds, so eager PyTorch spends almost all of its time on CPU kernel-launch overhead ($\approx 13\text{ ms}$ per token across 12 layers). Once batch size and context grow ($B=8, P=1{,}024$), uncached recomputation hits the quadratic attention/FFN compute wall (\texttt{384.8 tok/s}) and KV caching delivers a \textbf{1.50$\times$ speedup} (\texttt{578.2 tok/s}) while actually \emph{reducing} peak VRAM (\texttt{0.554 GB} vs.\ \texttt{0.687 GB}) because full-sequence activations are no longer materialized every step.
+    \item \textbf{Exact 3.00$\times$ KV-Cache Memory Savings:} At $B=32, T=1{,}024$, GQA-4 allocates \textbf{384.00 MB} of KV cache versus \textbf{1,152.00 MB} for MHA-12 (exact analytical match to CUDA allocations: $2 \times 12 \times 32 \times \{4,12\} \times 1024 \times 64 \times 2\text{ B}$), saving \textbf{66.67\%} of cache memory (\texttt{1.098 GB} vs.\ \texttt{1.841 GB} total VRAM) and reducing Time-To-First-Token by \textbf{21.4\%} (\texttt{42.59 ms} vs.\ \texttt{54.16 ms}).
+\end{enumerate}
+\end{techbox}
+
+% ==============================================================================
+% SECTION 7: KEY ACHIEVEMENTS, LIMITATIONS & FUTURE WORK
+% ==============================================================================
+\section{Key Achievements, Limitations \& Future Work}
+\label{sec:conclusions}
+
+\subsection{Key Engineering \& Scientific Achievements}
+\begin{itemize}
+    \item \textbf{Complete First-Principles Codebase:} Zero dependency on high-level LLM training frameworks (\texttt{Trainer}, Megatron, or prebuilt transformer libraries)---every core component (Byte-Level BPE, RoPE, 3:1 GQA, SwiGLU, RMSNorm, preallocated KV cache, AdamW weight-decay grouping, cosine scheduling, deterministic sharded memmap loading, and AST-filtered SFT) is implemented transparently in clean Python/PyTorch.
+    \item \textbf{Rigorous Software Verification:} All \textbf{21/21} tests in \texttt{tests/} pass reliably (\texttt{15.08s}), \texttt{ruff check .} passes with \textbf{0} lint errors, every experiment is pinned to reproducible YAML configs, and subtle real-world bugs (CUDA RNG \texttt{ByteTensor} resume failure, \texttt{\_orig\_mod.} state-dict prefixes, background dataset-thread exit hangs, and SFT padding-mask edge cases) were caught, fixed, and locked behind regression tests.
+    \item \textbf{Validated Empirical Results:} Achieved \textbf{6.39} validation perplexity (\textbf{0.7068 BPB}) over 1.80B tokens, quantitatively verified RoPE ($-0.93$ PPL + $T=1{,}536$ generalization) and GQA-4 ($3.00\times$ KV savings), achieved a \textbf{6$\times$} \texttt{pass@1} jump via AST-verified SFT, and explained every result through granular error and kernel-launch profiling.
+\end{itemize}
+
+\subsection{Honest Assessment of 88M-Parameter Limitations}
+An 88.1M-parameter model is ideal for architectural research and clean pedagogical transparency, yet carries clear capacity ceilings:
+\begin{enumerate}
+    \item \textbf{Multi-Step Algorithmic Reasoning Ceiling:} While \texttt{sft\_python} reliably learns syntax (\texttt{94\%} AST validity) and short idioms (\texttt{reverse\_string}, \texttt{is\_prime}, \texttt{gcd}), multi-invariant algorithms like \texttt{two\_sum}, \texttt{valid\_parens}, or \texttt{merge\_sorted} remain hard (\texttt{12\%} greedy \texttt{pass@1}, \texttt{16\%} \texttt{pass@1 or 5}) because 75.5M non-embedding weights cannot store deep multi-branch state tracking.
+    \item \textbf{Instruction Dataset Artifacts:} Because \texttt{python\_code\_instructions\_18k\_alpaca} mixes pure functions with top-level example calls and unimported \texttt{typing.List} annotations, a small model mimics those trailing calls verbatim, causing 12 preventable \texttt{NameError} failures.
+    \item \textbf{Context Window & Uncompiled Eager Latency:} Training at $T=1{,}024$ limits full-repository reasoning, and uncompiled eager PyTorch decoding at $B=1$ remains capped at $\sim 76\text{ tok/s}$ by CPU kernel-launch overhead.
+\end{enumerate}
+
+\subsection{Three Concrete Next Improvements}
+\begin{enumerate}
+    \item \textbf{AST-Level SFT Curation & Normalization:} Parse every SFT training target with Python's \texttt{ast} module to strip trailing top-level \texttt{ast.Expr} demo calls (such as \texttt{print(...)}) and automatically prepend missing \texttt{from typing import ...} imports when \texttt{List}/\texttt{Dict}/\texttt{Tuple} annotations appear---directly eliminating the \texttt{NameError} mode responsible for 48\% of SFT runtime errors.
+    \item \textbf{NTK-Aware / YaRN RoPE Scaling for Long Context:} Increase RoPE base frequency $\theta$ via NTK-aware or YaRN scaling and run a brief continual-pretraining stage on $T=4{,}096$ sequences, eliminating the $[1024:1536]$ perplexity jump (\texttt{6.38 $\rightarrow$ 12.44}) so the model handles multi-file Python context smoothly.
+    \item \textbf{CUDA Graphs, Fused Kernels & Paged Attention for $B=1$ Serving:} Capture the static single-token decode step inside a CUDA Graph (or deploy through a paged-attention inference engine with fused RMSNorm/RoPE/SwiGLU kernels) to bypass the $\sim 13\text{ ms}$ Python launch wall and unlock multi-hundred-tok/s single-stream latency.
+\end{enumerate}
+
+\vspace{0.6cm}
+\begin{center}
+\color{codeborder}\rule{0.55\textwidth}{0.6pt}\\[0.5em]
+{\small\textit{\color{muted}End of Technical Report --- All configurations, scripts, metrics, and tests verified directly from repository source.}}
+\end{center}
+
+\end{document}
