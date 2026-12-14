@@ -2,10 +2,15 @@ from __future__ import annotations
 
 import argparse
 import ast
+import gc
 import json
+import math
+import os
 import subprocess
 import sys
-from dataclasses import dataclass
+import time
+from collections import Counter
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import torch
@@ -78,36 +83,96 @@ BENCHMARK_TASKS: list[PythonTask] = [
 ]
 
 
+def _truncate_at_stop_tokens(
+    token_ids: list[int],
+    stop_ids: tuple[int, ...],
+    id_to_special: dict[int, str],
+) -> tuple[list[int], str]:
+    stop_set = set(stop_ids)
+    for idx, tid in enumerate(token_ids):
+        if tid in stop_set:
+            return token_ids[:idx], id_to_special.get(tid, f"token_{tid}")
+    return token_ids, "max_new_tokens"
+
+
 def _extract_candidate_code(completion: str, signature: str, mode: str) -> str:
     blocks = extract_python_blocks(completion)
     if blocks:
         return blocks[0]
     if mode == "base":
-        return f"{signature}\n{completion}"
+        raw = completion.strip() if completion.lstrip().startswith("def ") else f"{signature}\n{completion}"
+        lines = raw.splitlines()
+        kept: list[str] = []
+        for idx, line in enumerate(lines):
+            if idx > 0 and line and not line[0].isspace() and (
+                line.startswith(("def ", "class ", "if __name__"))
+            ):
+                break
+            kept.append(line)
+        return "\n".join(kept).rstrip()
     return completion.strip()
 
 
-def _check_ast_valid(code: str) -> bool:
+def _check_ast_valid(code: str) -> tuple[bool, str | None, str | None]:
+    if not code or not code.strip():
+        return False, "EmptyOutput", "Empty completion"
     try:
-        ast.parse(code)
-        return True
-    except SyntaxError:
-        return False
+        tree = ast.parse(code)
+    except SyntaxError as exc:
+        return False, type(exc).__name__, str(exc)[:200]
+    if len(tree.body) == 0:
+        return False, "EmptyAST", "No executable Python statements"
+    return True, None, None
 
 
-def _execute_in_sandbox(code: str, test_code: str, timeout_s: float = 2.0) -> bool:
+def _make_cpu_limit_preexec(timeout_s: float):
+    if os.name != "posix":
+        return None
+    import resource
+
+    cpu_limit = max(1, math.ceil(timeout_s) + 1)
+
+    def _set_limits() -> None:
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu_limit, cpu_limit))
+
+    return _set_limits
+
+
+def _execute_in_sandbox(
+    code: str,
+    test_code: str,
+    timeout_s: float = 2.5,
+) -> tuple[bool, str, str | None, str | None]:
     script = f"{code}\n\n{test_code}\n"
     try:
         proc = subprocess.run(
             [sys.executable, "-I", "-c", script],
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             timeout=timeout_s,
             check=False,
+            preexec_fn=_make_cpu_limit_preexec(timeout_s),
         )
-        return proc.returncode == 0
     except subprocess.TimeoutExpired:
-        return False
+        return False, "timeout", "TimeoutExpired", f"Timed out after {timeout_s}s"
+
+    if proc.returncode == 0:
+        return True, "pass", None, None
+
+    stderr_lines = [line.strip() for line in proc.stderr.splitlines() if line.strip()]
+    last_line = stderr_lines[-1] if stderr_lines else f"ExitCode({proc.returncode})"
+    if ":" in last_line:
+        err_type, _, err_msg = last_line.partition(":")
+        err_type = err_type.strip() or "RuntimeError"
+        err_msg = err_msg.strip()[:200]
+    else:
+        err_type = last_line if last_line.isidentifier() else "RuntimeError"
+        err_msg = last_line[:200]
+
+    if "AssertionError" in proc.stderr or err_type == "AssertionError":
+        return False, "wrong_logic", "AssertionError", err_msg or "Assertion failed"
+    return False, "runtime_error", err_type, err_msg
 
 
 def evaluate_checkpoint(
@@ -116,56 +181,102 @@ def evaluate_checkpoint(
     mode: str = "sft",
     n_samples_pass5: int = 5,
     max_tasks: int | None = None,
+    seed: int = 42,
+    timeout_s: float = 2.5,
 ) -> dict:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = (
+        torch.bfloat16
+        if device.type == "cuda" and torch.cuda.is_bf16_supported()
+        else torch.float32
+    )
+    torch.manual_seed(seed)
+    if device.type == "cuda":
+        torch.cuda.manual_seed_all(seed)
+
     tokenizer = load_tokenizer(tokenizer_dir, prefer_fast=False)
-    model = load_model_from_checkpoint(checkpoint_path, device=device)
+    model = load_model_from_checkpoint(checkpoint_path, device=device, dtype=dtype)
+    param_counts = model.count_parameters()
+    model_config_dict = asdict(model.config)
 
     stop_ids = tuple(
         tokenizer.token_to_id(t)
         for t in (EOT_TOKEN, END_TURN_TOKEN)
         if t in tokenizer.special_tokens
     )
+    id_to_special = getattr(
+        tokenizer,
+        "id_to_special",
+        {tid: tok for tok, tid in tokenizer.special_tokens.items()},
+    )
     tasks = BENCHMARK_TASKS[:max_tasks] if max_tasks else BENCHMARK_TASKS
 
     ast_valid_count = 0
     pass1_count = 0
     pass5_count = 0
+    pass1_or_5_count = 0
+    failure_modes: Counter[str] = Counter(
+        {"pass": 0, "syntax_error": 0, "wrong_logic": 0, "runtime_error": 0, "timeout": 0}
+    )
+    runtime_error_types: Counter[str] = Counter()
+    stop_reasons: Counter[str] = Counter()
     details: list[dict] = []
 
-    for task in tasks:
-        if mode == "sft":
-            prompt = format_sft_prompt(f"{task.instruction}\nSignature: `{task.signature}`")
-        else:
-            prompt = f"# {task.instruction}\n{task.signature}\n"
+    t0 = time.perf_counter()
+    try:
+        for task in tasks:
+            if mode == "sft":
+                prompt = format_sft_prompt(f"{task.instruction}\nSignature: `{task.signature}`")
+            else:
+                prompt = f"# {task.instruction}\n{task.signature}\n"
 
-        prompt_ids = tokenizer.encode(prompt, allowed_special="all")
-        x = torch.tensor([prompt_ids], dtype=torch.long, device=device)
+            prompt_ids = tokenizer.encode(prompt, allowed_special="all")
+            x = torch.tensor([prompt_ids], dtype=torch.long, device=device)
 
-        out1, _ = generate_tokens(
-            model,
-            x,
-            GenerationConfig(
-                max_new_tokens=160,
-                temperature=0.0,
-                do_sample=False,
-                use_cache=True,
-                stop_token_ids=stop_ids,
-            ),
-        )
-        comp1 = tokenizer.decode(out1[0, len(prompt_ids) :].tolist(), skip_special_tokens=True)
-        code1 = _extract_candidate_code(comp1, task.signature, mode)
-        valid1 = _check_ast_valid(code1)
-        passed1 = valid1 and _execute_in_sandbox(code1, task.test_code)
-        ast_valid_count += int(valid1)
-        pass1_count += int(passed1)
+            out1, _ = generate_tokens(
+                model,
+                x,
+                GenerationConfig(
+                    max_new_tokens=160,
+                    temperature=0.0,
+                    do_sample=False,
+                    use_cache=True,
+                    stop_token_ids=stop_ids,
+                ),
+            )
+            gen1_ids, stop_reason = _truncate_at_stop_tokens(
+                out1[0, len(prompt_ids) :].tolist(),
+                stop_ids,
+                id_to_special,
+            )
+            stop_reasons[stop_reason] += 1
+            comp1 = tokenizer.decode(gen1_ids, skip_special_tokens=True)
+            code1 = _extract_candidate_code(comp1, task.signature, mode)
+            valid1, ast_err_type, ast_err_msg = _check_ast_valid(code1)
 
-        passed_any = passed1
-        if not passed_any and n_samples_pass5 > 1:
-            for _ in range(n_samples_pass5):
+            if not valid1:
+                passed1 = False
+                failure_mode = "syntax_error"
+                err_type = ast_err_type
+                err_msg = ast_err_msg
+            else:
+                passed1, failure_mode, err_type, err_msg = _execute_in_sandbox(
+                    code1, task.test_code, timeout_s=timeout_s
+                )
+
+            ast_valid_count += int(valid1)
+            pass1_count += int(passed1)
+            failure_modes[failure_mode] += 1
+            if failure_mode == "runtime_error" and err_type:
+                runtime_error_types[err_type] += 1
+
+            passed5 = False
+            passing_sample_code: str | None = None
+            if n_samples_pass5 > 0:
+                x_batch = x.expand(n_samples_pass5, -1)
                 out_k, _ = generate_tokens(
                     model,
-                    x,
+                    x_batch,
                     GenerationConfig(
                         max_new_tokens=160,
                         temperature=0.8,
@@ -176,65 +287,158 @@ def evaluate_checkpoint(
                         stop_token_ids=stop_ids,
                     ),
                 )
-                comp_k = tokenizer.decode(out_k[0, len(prompt_ids) :].tolist(), skip_special_tokens=True)
-                code_k = _extract_candidate_code(comp_k, task.signature, mode)
-                if _check_ast_valid(code_k) and _execute_in_sandbox(code_k, task.test_code):
-                    passed_any = True
-                    break
-        pass5_count += int(passed_any)
-        details.append(
-            {"task_id": task.task_id, "ast_valid": valid1, "pass1": passed1, "pass5": passed_any}
-        )
+                for row_idx in range(n_samples_pass5):
+                    row_ids, _ = _truncate_at_stop_tokens(
+                        out_k[row_idx, len(prompt_ids) :].tolist(),
+                        stop_ids,
+                        id_to_special,
+                    )
+                    comp_k = tokenizer.decode(row_ids, skip_special_tokens=True)
+                    code_k = _extract_candidate_code(comp_k, task.signature, mode)
+                    valid_k, _, _ = _check_ast_valid(code_k)
+                    if valid_k:
+                        ok_k, _, _, _ = _execute_in_sandbox(
+                            code_k, task.test_code, timeout_s=timeout_s
+                        )
+                        if ok_k:
+                            passed5 = True
+                            passing_sample_code = code_k[:1000]
+                            break
+
+            pass5_count += int(passed5)
+            pass1_or_5 = passed1 or passed5
+            pass1_or_5_count += int(pass1_or_5)
+            details.append(
+                {
+                    "task_id": task.task_id,
+                    "instruction": task.instruction,
+                    "signature": task.signature,
+                    "ast_valid": valid1,
+                    "pass1": passed1,
+                    "pass5": passed5,
+                    "pass1_or_5": pass1_or_5,
+                    "failure_mode": failure_mode,
+                    "error_type": err_type,
+                    "error_msg": err_msg,
+                    "stop_reason": stop_reason,
+                    "tokens_generated": len(gen1_ids),
+                    "greedy_code": code1[:1000],
+                    "passing_sample_code": passing_sample_code,
+                }
+            )
+    finally:
+        elapsed_s = time.perf_counter() - t0
+        del model
+        gc.collect()
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
 
     n = len(tasks)
     return {
         "checkpoint": checkpoint_path,
         "mode": mode,
+        "dtype": str(dtype),
+        "seed": seed,
+        "timeout_s": timeout_s,
         "num_tasks": n,
+        "n_samples_pass5": n_samples_pass5,
+        "params": param_counts,
+        "model_config": model_config_dict,
         "ast_valid_pct": round(100.0 * ast_valid_count / n, 2),
         "pass_at_1_pct": round(100.0 * pass1_count / n, 2),
         "pass_at_5_pct": round(100.0 * pass5_count / n, 2),
+        "pass_at_1_or_5_pct": round(100.0 * pass1_or_5_count / n, 2),
+        "ast_valid_count": ast_valid_count,
+        "pass_at_1_count": pass1_count,
+        "pass_at_5_count": pass5_count,
+        "pass_at_1_or_5_count": pass1_or_5_count,
+        "failure_modes": dict(failure_modes),
+        "runtime_error_types": dict(runtime_error_types),
+        "stop_reasons": dict(stop_reasons),
+        "elapsed_s": round(elapsed_s, 2),
         "details": details,
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run 50-task deterministic Python benchmark (Base vs SFT)")
-    parser.add_argument("--base-checkpoint", type=str, required=True)
+    parser = argparse.ArgumentParser(
+        description="Run 50-task deterministic Python benchmark (Base vs SFT)"
+    )
+    parser.add_argument("--base-checkpoint", type=str, default=None)
     parser.add_argument("--sft-checkpoint", type=str, default=None)
     parser.add_argument("--tokenizer-dir", type=str, default="artifacts/tokenizer")
     parser.add_argument("--output-dir", type=str, default="benchmarks/reports")
     parser.add_argument("--max-tasks", type=int, default=50)
+    parser.add_argument("--n-samples-pass5", type=int, default=5)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--timeout", type=float, default=2.5)
     args = parser.parse_args()
+
+    if not args.base_checkpoint and not args.sft_checkpoint:
+        parser.error("Provide at least one of --base-checkpoint or --sft-checkpoint")
 
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    results = [
-        evaluate_checkpoint(
-            args.base_checkpoint, args.tokenizer_dir, mode="base", max_tasks=args.max_tasks
+    results: list[dict] = []
+    if args.base_checkpoint:
+        base_res = evaluate_checkpoint(
+            args.base_checkpoint,
+            args.tokenizer_dir,
+            mode="base",
+            n_samples_pass5=args.n_samples_pass5,
+            max_tasks=args.max_tasks,
+            seed=args.seed,
+            timeout_s=args.timeout,
         )
-    ]
+        (out_dir / "eval_base.json").write_text(json.dumps(base_res, indent=2), encoding="utf-8")
+        results.append(base_res)
+
     if args.sft_checkpoint:
-        results.append(
-            evaluate_checkpoint(
-                args.sft_checkpoint, args.tokenizer_dir, mode="sft", max_tasks=args.max_tasks
-            )
+        sft_res = evaluate_checkpoint(
+            args.sft_checkpoint,
+            args.tokenizer_dir,
+            mode="sft",
+            n_samples_pass5=args.n_samples_pass5,
+            max_tasks=args.max_tasks,
+            seed=args.seed,
+            timeout_s=args.timeout,
         )
+        (out_dir / "eval_sft.json").write_text(json.dumps(sft_res, indent=2), encoding="utf-8")
+        results.append(sft_res)
 
     (out_dir / "python_eval.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
     md_lines = [
         "# Base vs. SFT Python Execution Benchmark",
         "",
-        "| Model | Mode | Tasks | AST Valid (%) | pass@1 (%) | pass@5 (%) |",
-        "| :--- | :--- | ---: | ---: | ---: | ---: |",
+        "| Model | Mode | Tasks | AST Valid (%) | pass@1 (%) | pass@5 (%) | pass@1 or 5 (%) | Elapsed (s) |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for r in results:
         md_lines.append(
             f"| `{Path(r['checkpoint']).name}` | {r['mode']} | {r['num_tasks']} | "
-            f"{r['ast_valid_pct']:.2f}% | {r['pass_at_1_pct']:.2f}% | {r['pass_at_5_pct']:.2f}% |"
+            f"{r['ast_valid_pct']:.2f}% | {r['pass_at_1_pct']:.2f}% | "
+            f"{r['pass_at_5_pct']:.2f}% | {r['pass_at_1_or_5_pct']:.2f}% | {r['elapsed_s']:.1f} |"
         )
+
+    md_lines.extend(
+        [
+            "",
+            "## Greedy pass@1 Failure-Mode Breakdown",
+            "",
+            "| Model | Mode | Pass | Syntax Error | Wrong Logic (Assertion) | Runtime Error | Timeout |",
+            "| :--- | :--- | ---: | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for r in results:
+        fm = r["failure_modes"]
+        md_lines.append(
+            f"| `{Path(r['checkpoint']).name}` | {r['mode']} | {fm.get('pass', 0)} | "
+            f"{fm.get('syntax_error', 0)} | {fm.get('wrong_logic', 0)} | "
+            f"{fm.get('runtime_error', 0)} | {fm.get('timeout', 0)} |"
+        )
+
     md_path = out_dir / "base_vs_sft.md"
     md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     print(f"[eval] Saved report to {md_path}")

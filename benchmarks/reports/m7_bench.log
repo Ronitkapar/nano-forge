@@ -1,0 +1,95 @@
+[m7] Checking GPU hardware...
+[m7] GPU: NVIDIA A100-SXM4-40GB, 40960 MiB
+[m7] Verifying Google Drive inputs...
+[m7] Staging ONLY required files (excluding 3.6GB train shards)...
+/content/m7_out/metrics:
+total 104K
+-rw------- 1 root root 9.6K Dec 11 18:49 ablation_learned_pos_metrics.jsonl
+-rw------- 1 root root 9.6K Dec 11 18:49 ablation_mha_metrics.jsonl
+-rw------- 1 root root  58K Dec 11 18:49 base_88m_metrics.jsonl
+-rw------- 1 root root  19K Dec 11 18:49 sft_python_metrics.jsonl
+
+/content/m7_stage:
+total 4.4G
+-rw------- 1 root root 1009M Dec 11 18:48 base_step_001145.pt
+-rw------- 1 root root 1009M Dec 11 18:48 base_step_006870.pt
+-rw------- 1 root root 1018M Dec 11 18:49 learned_pos_step_001145.pt
+-rw------- 1 root root  1.1G Dec 11 18:49 mha_step_001145.pt
+-rw------- 1 root root  337M Dec 11 18:48 sft_best.pt
+drwxr-xr-x 2 root root  4.0K Dec 11 18:48 shards
+drwxr-xr-x 2 root root  4.0K Dec 11 18:48 tokenizer
+
+/content/m7_stage/shards:
+total 39M
+-rw------- 1 root root 39M Dec 11 18:48 val_000.bin
+[m7] Extracting /content/nano-forge.tar.gz -> /content/nano-forge...
+[m7] Installing package & dependencies...
+[m7] (1/3) Running benchmarks/eval_python.py (Base vs SFT, 50 tasks)...
+[eval] Saved report to /content/m7_out/reports/base_vs_sft.md
+# Base vs. SFT Python Execution Benchmark
+
+| Model | Mode | Tasks | AST Valid (%) | pass@1 (%) | pass@5 (%) | pass@1 or 5 (%) | Elapsed (s) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `base_step_006870.pt` | base | 50 | 84.00% | 2.00% | 6.00% | 6.00% | 250.6 |
+| `sft_best.pt` | sft | 50 | 94.00% | 12.00% | 10.00% | 16.00% | 147.4 |
+
+## Greedy pass@1 Failure-Mode Breakdown
+
+| Model | Mode | Pass | Syntax Error | Wrong Logic (Assertion) | Runtime Error | Timeout |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `base_step_006870.pt` | base | 1 | 8 | 28 | 13 | 0 |
+| `sft_best.pt` | sft | 6 | 3 | 16 | 25 | 0 |
+[m7] (2/3) Running benchmarks/profile_kv.py (KV-cache ON/OFF + GQA-4 vs MHA-12)...
+[profile] Saved report to /content/m7_out/reports/profile_kv.md
+# Inference & KV-Cache Profile (`NVIDIA A100-SXM4-40GB`, `torch.bfloat16`)
+
+## 1. KV-Cache ON vs. OFF (`base_88m` GQA-4, `B=1`, `gen_tokens=128`)
+
+| Prompt Len | KV ON TTFT (ms) | KV OFF TTFT (ms) | KV ON Decode (tok/s) | KV OFF Decode (tok/s) | Speedup | Peak VRAM ON (GB) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 128 | 15.28 | 13.38 | 77.7 | 75.0 | 1.04x | 0.182 |
+| 512 | 26.60 | 13.46 | 75.3 | 73.8 | 1.02x | 0.200 |
+| 1024 | 15.14 | 13.60 | 75.7 | 75.5 | 1.00x | 0.223 |
+
+## 2. KV-Cache ON vs. OFF (`base_88m` GQA-4, `B=8`, `gen_tokens=128`)
+
+| Prompt Len | KV ON TTFT (ms) | KV OFF TTFT (ms) | KV ON Decode (tok/s) | KV OFF Decode (tok/s) | Speedup | Peak VRAM ON (GB) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 128 | 15.30 | 13.82 | 585.1 | 589.1 | 0.99x | 0.233 |
+| 512 | 16.06 | 14.48 | 572.4 | 561.5 | 1.02x | 0.373 |
+| 1024 | 23.04 | 22.37 | 578.2 | 384.8 | 1.50x | 0.554 |
+
+## 3. GQA-4 vs. MHA-12 (`B=32`, `prompt=512`, `gen=512`, `total_seq_len=1024`)
+
+| Model | KV Heads | TTFT (ms) | Decode (tok/s) | Analytical KV (MB) | Measured KV (MB) | Peak VRAM (GB) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GQA-4 (base_88m) | 4 | 42.59 | 2359.2 | 384.00 | 384.00 | 1.098 |
+| MHA-12 (ablation_mha) | 12 | 54.16 | 2549.6 | 1152.00 | 1152.00 | 1.841 |
+
+KV-cache memory reduction: **3.00x** (**66.7%** savings).
+[m7] (3/3) Running benchmarks/eval_ppl_bpb.py (val_000.bin PPL/BPB + RoPE T=1536)...
+[eval-ppl] Saved report to /content/m7_out/reports/eval_ppl_bpb.md
+# Held-Out Validation PPL, BPB & RoPE Length Extrapolation (`val_000.bin`)
+
+| Checkpoint | Pos Enc | Seq Len | Status | Val Loss | Val PPL | Val BPB | Bytes/Tok | Tokens Eval |
+| :--- | :--- | ---: | :--- | ---: | ---: | ---: | ---: | ---: |
+| `base_88m_1.8b` | rope | 1024 | ok | 1.8541 | 6.39 | 0.7068 | 3.785 | 6,553,600 |
+| `base_88m_1.8b` | rope | 1536 | ok | 2.0758 | 7.97 | 0.7915 | 3.784 | 6,537,216 |
+| `sft_python` | rope | 1024 | ok | 1.9486 | 7.02 | 0.7428 | 3.785 | 6,553,600 |
+| `sft_python` | rope | 1536 | ok | 2.1885 | 8.92 | 0.8345 | 3.784 | 6,537,216 |
+| `base_88m_300m` | rope | 1024 | ok | 2.3434 | 10.42 | 0.8933 | 3.785 | 6,553,600 |
+| `base_88m_300m` | rope | 1536 | ok | 2.4362 | 11.43 | 0.9289 | 3.784 | 6,537,216 |
+| `ablation_learned_pos_300m` | learned | 1024 | ok | 2.4293 | 11.35 | 0.9260 | 3.785 | 6,553,600 |
+| `ablation_learned_pos_300m` | learned | 1536 | unsupported | - | - | - | - | - |
+| `ablation_mha_300m` | rope | 1024 | ok | 2.3366 | 10.35 | 0.8907 | 3.785 | 6,553,600 |
+| `ablation_mha_300m` | rope | 1536 | ok | 2.4303 | 11.36 | 0.9267 | 3.784 | 6,537,216 |
+
+## RoPE Extrapolation Breakdown (`[0:1024]` vs `[1024:end]`)
+
+| Checkpoint | Seq Len | Prefix `[0:1024]` PPL | Extrap `[1024:end]` PPL | Full Seq PPL |
+| :--- | ---: | ---: | ---: | ---: |
+| `base_88m_1.8b` | 1536 | 6.38 | 12.44 | 7.97 |
+| `sft_python` | 1536 | 7.01 | 14.45 | 8.92 |
+| `base_88m_300m` | 1536 | 10.39 | 13.82 | 11.43 |
+| `ablation_mha_300m` | 1536 | 10.32 | 13.77 | 11.36 |
+[m7] MILESTONE_7_GPU_COMPLETE start_utc=2026-12-11T18:48:03Z end_utc=2026-12-11T19:00:49Z wall_seconds=766
