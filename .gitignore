@@ -7,7 +7,14 @@ __pycache__/
 venv/
 dist/
 build/
-artifacts/
+artifacts/*
+!artifacts/tokenizer/
+!artifacts/metrics/
+!artifacts/sft_data/
+!artifacts/sft_python/
+!artifacts/shards/
+artifacts/shards/*
+!artifacts/shards/manifest.json
 checkpoints/
 runs/
 *.bin
