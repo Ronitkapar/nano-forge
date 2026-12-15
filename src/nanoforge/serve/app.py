@@ -62,15 +62,22 @@ def create_app(
         name="static",
     )
 
-    @application.get("/", include_in_schema=False)
-    async def index() -> Response:
-        index_path = STATIC_DIR / "index.html"
-        if not index_path.is_file():
+    def _serve_static_html(filename: str) -> Response:
+        page_path = STATIC_DIR / filename
+        if not page_path.is_file():
             return JSONResponse(
                 status_code=404,
-                content={"detail": f"UI entrypoint not found at {index_path}"},
+                content={"detail": f"UI entrypoint not found at {page_path}"},
             )
-        return FileResponse(index_path, media_type="text/html")
+        return FileResponse(page_path, media_type="text/html")
+
+    @application.get("/", include_in_schema=False)
+    async def index() -> Response:
+        return _serve_static_html("index.html")
+
+    @application.get("/playground", include_in_schema=False)
+    async def playground() -> Response:
+        return _serve_static_html("playground.html")
 
     @application.get("/health", response_model=HealthResponse)
     async def health() -> HealthResponse:

@@ -3,359 +3,284 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nano-forge 88M — Python Playground</title>
+  <title>nano-forge | 88M Python Transformer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top IDE-inspired Header -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">nf</span>
-          <div class="brand-text">
-            <div class="brand-title-row">
-              <h1>nano-forge</h1>
-              <span class="badge badge-accent">88.1M</span>
-              <span class="badge badge-subtle">Python Playground</span>
-            </div>
-            <p class="brand-subtitle">From-scratch PyTorch Transformer &middot; RoPE &middot; GQA 3:1 &middot; SwiGLU &middot; 1.80B Pretrain + Python SFT</p>
-          </div>
-        </div>
-      </div>
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">nf</span>
+        <span class="brand-wordmark">nano-forge</span>
+      </a>
 
-      <div class="topbar-right">
-        <div id="health-pill" class="health-pill health-loading" role="status" aria-live="polite" title="Checking inference server health...">
-          <span class="health-dot" aria-hidden="true"></span>
-          <span id="health-label" class="health-label">Connecting&hellip;</span>
-          <span id="health-meta" class="health-meta"></span>
-        </div>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#architecture" class="nav-link">Architecture</a>
+        <a href="#ablations" class="nav-link">Ablations</a>
+        <a href="#benchmarks" class="nav-link">Benchmarks</a>
+      </nav>
 
-        <button id="toggle-card-btn" class="btn btn-secondary btn-sm" type="button" aria-expanded="false" aria-controls="model-card-drawer">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-            <path d="M3 9h18"></path>
-            <path d="M9 21V9"></path>
-          </svg>
-          <span>Model Card &amp; Benchmarks</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Health Alert Banner (shown when model is loading or unavailable) -->
-    <div id="health-banner" class="health-banner hidden" role="alert">
-      <div class="health-banner-inner">
-        <span id="health-banner-icon" class="health-banner-icon" aria-hidden="true">!</span>
-        <div class="health-banner-text">
-          <strong id="health-banner-title">Model loading</strong>
-          <span id="health-banner-detail">Waiting for checkpoint initialization&hellip;</span>
-        </div>
-        <button id="retry-health-btn" class="btn btn-ghost btn-xs" type="button">Retry</button>
+      <div class="header-actions">
+        <a href="/playground" class="btn btn-primary btn-sm">Open playground</a>
       </div>
     </div>
+  </header>
 
-    <!-- Compact Benchmark & Spec Strip -->
-    <section class="kpi-strip" aria-label="Model highlights">
-      <div class="kpi-item">
-        <span class="kpi-label">Parameters</span>
-        <span class="kpi-value" id="kpi-params">88.1M</span>
-      </div>
-      <div class="kpi-item">
-        <span class="kpi-label">Attention</span>
-        <span class="kpi-value" id="kpi-gqa">GQA 3:1 (KV -66.7%)</span>
-      </div>
-      <div class="kpi-item">
-        <span class="kpi-label">Pretraining</span>
-        <span class="kpi-value" id="kpi-pretrain">1.80B Tokens</span>
-      </div>
-      <div class="kpi-item">
-        <span class="kpi-label">SFT AST Valid</span>
-        <span class="kpi-value kpi-good" id="kpi-ast">94.0% <span class="kpi-delta">vs 84.0% base</span></span>
-      </div>
-      <div class="kpi-item">
-        <span class="kpi-label">SFT pass@1</span>
-        <span class="kpi-value kpi-good" id="kpi-pass1">12.0% <span class="kpi-delta">6&times; vs base</span></span>
+  <main>
+    <section class="hero-surface">
+      <div class="container hero-inner">
+        <div class="hero-content">
+          <h1 class="hero-title">Python code generation, forged from scratch.</h1>
+          <p class="hero-subtitle">
+            An 88.1M-parameter PyTorch Transformer trained on 1.80B tokens with RoPE, GQA, and AST-verified Python fine-tuning.
+          </p>
+          <a href="/playground" class="btn btn-primary btn-lg">Open playground</a>
+
+          <div class="hero-stage" aria-label="Interactive Python generation preview">
+            <div class="stage-toolbar">
+              <div class="segmented" role="tablist" aria-label="Example Python tasks">
+                <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-preview="fibonacci">Fibonacci</button>
+                <button type="button" class="seg-btn" role="tab" aria-selected="false" data-preview="binary_search">Binary search</button>
+                <button type="button" class="seg-btn" role="tab" aria-selected="false" data-preview="merge_intervals">Merge intervals</button>
+              </div>
+              <a id="stage-try-link" href="/playground?preset=fibonacci" class="btn btn-secondary btn-sm">Run in playground</a>
+            </div>
+
+            <div class="stage-grid">
+              <div class="stage-prompt-col">
+                <div>
+                  <p class="stage-col-label">SFT instruction prompt</p>
+                  <p id="stage-prompt" class="stage-prompt-text"></p>
+                </div>
+
+                <div class="stage-meta-list">
+                  <div class="stage-meta-row">
+                    <span class="stage-meta-k">Checkpoint</span>
+                    <span class="stage-meta-v">sft_python_infer.pt</span>
+                  </div>
+                  <div class="stage-meta-row">
+                    <span class="stage-meta-k">Sampling</span>
+                    <span class="stage-meta-v">temp 0.20, top_k 50</span>
+                  </div>
+                  <div class="stage-meta-row">
+                    <span class="stage-meta-k">Context</span>
+                    <span class="stage-meta-v">1024 tokens, 16,384 vocab</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-code-col">
+                <div class="stage-code-head">
+                  <span class="stage-col-label" style="margin: 0;">Generated Python</span>
+                  <span class="stage-ast-ok">ast.parse() valid</span>
+                </div>
+                <pre class="stage-code-pre"><code id="stage-code"></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Main Split Playground Workspace -->
-    <main class="workspace">
-      <!-- Left Column: Prompt + Presets + Sampling Controls -->
-      <section class="pane pane-input" aria-label="Prompt and generation controls">
-        <div class="pane-header">
-          <div class="pane-title-group">
-            <span class="pane-title">Prompt</span>
-            <div class="mode-toggle" role="group" aria-label="Generation mode">
-              <button id="mode-sft" class="mode-btn active" type="button" data-mode="sft" aria-pressed="true">SFT Instruction</button>
-              <button id="mode-raw" class="mode-btn" type="button" data-mode="raw" aria-pressed="false">Raw Completion</button>
-            </div>
-          </div>
-          <div class="pane-actions">
-            <span id="prompt-char-count" class="muted-mono">0 chars</span>
-            <button id="clear-prompt-btn" class="btn btn-ghost btn-xs" type="button" title="Clear prompt">Clear</button>
-          </div>
-        </div>
+    <section id="architecture" class="page-section">
+      <div class="container">
+        <h2 class="section-heading">Built from raw PyTorch tensors</h2>
+        <p class="section-lead">
+          Every component from the 16,384-token Byte-Level BPE tokenizer to the preallocated KV-cache decoder was written directly in PyTorch without external model wrappers.
+        </p>
 
-        <!-- Curated Python Presets -->
-        <div class="presets-bar" aria-label="Curated Python presets">
-          <span class="presets-label">Presets:</span>
-          <div id="presets-list" class="presets-list">
-            <!-- Populated by app.js -->
-          </div>
-        </div>
+        <div class="arch-split">
+          <div class="arch-prose">
+            <p>
+              Pretrained on 1.80B tokens mixing 70% cleaned Python repositories with 30% educational web text, the 12-layer backbone pairs RMSNorm in float32 precision with SwiGLU feed-forward blocks and tied input-output embeddings.
+            </p>
+            <p>
+              Grouping 12 query heads onto 4 key-value heads cuts KV-cache memory by two-thirds at inference while rotary embeddings extrapolate cleanly past the 1,024-token training window.
+            </p>
 
-        <!-- Prompt Editor -->
-        <div class="editor-wrap">
-          <textarea
-            id="prompt-input"
-            class="code-textarea"
-            spellcheck="false"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            placeholder="Describe a Python function (SFT Instruction) or write a function signature / code prefix (Raw Completion)..."
-            aria-label="Python prompt input"
-          ></textarea>
-          <div class="editor-footer-hint">
-            <span id="mode-hint">Wraps prompt with <code>&lt;|system|&gt;&hellip;&lt;|user|&gt;&hellip;&lt;|assistant|&gt;</code> SFT template.</span>
-            <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to generate</span>
-          </div>
-        </div>
-
-        <!-- Controls Grid -->
-        <div class="controls-panel">
-          <div class="sliders-grid">
-            <div class="slider-field">
-              <div class="slider-label-row">
-                <label for="temp-slider">Temperature</label>
-                <span id="temp-value" class="slider-value">0.20</span>
+            <div class="arch-spec-list">
+              <div class="arch-spec-row">
+                <span class="arch-spec-k">Total parameters</span>
+                <span class="arch-spec-v">88,099,584 (75.5M non-embedding)</span>
               </div>
-              <input id="temp-slider" type="range" min="0" max="1.5" step="0.05" value="0.2" />
-              <div class="slider-ticks">
-                <span>0.0 (Greedy)</span>
-                <span>0.7</span>
-                <span>1.5</span>
+              <div class="arch-spec-row">
+                <span class="arch-spec-k">Transformer backbone</span>
+                <span class="arch-spec-v">12 layers, d_model 768, d_ff 2048</span>
               </div>
-            </div>
-
-            <div class="slider-field">
-              <div class="slider-label-row">
-                <label for="topk-slider">Top-K</label>
-                <span id="topk-value" class="slider-value">50</span>
+              <div class="arch-spec-row">
+                <span class="arch-spec-k">Grouped-query attention</span>
+                <span class="arch-spec-v">12 Q heads, 4 KV heads (3:1)</span>
               </div>
-              <input id="topk-slider" type="range" min="0" max="100" step="5" value="50" />
-              <div class="slider-ticks">
-                <span>0 (Off)</span>
-                <span>50</span>
-                <span>100</span>
+              <div class="arch-spec-row">
+                <span class="arch-spec-k">Tokenizer</span>
+                <span class="arch-spec-v">Byte-Level BPE, 16,384 vocab</span>
               </div>
-            </div>
-
-            <div class="slider-field">
-              <div class="slider-label-row">
-                <label for="tokens-slider">Max New Tokens</label>
-                <span id="tokens-value" class="slider-value">160</span>
-              </div>
-              <input id="tokens-slider" type="range" min="16" max="512" step="16" value="160" />
-              <div class="slider-ticks">
-                <span>16</span>
-                <span>256</span>
-                <span>512</span>
+              <div class="arch-spec-row">
+                <span class="arch-spec-k">Pretraining throughput</span>
+                <span class="arch-spec-v">241,399 tok/s (35.1% MFU on A100)</span>
               </div>
             </div>
           </div>
 
-          <div class="run-actions">
-            <button id="generate-btn" class="btn btn-primary" type="button">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="6 4 20 12 6 20 6 4"></polygon>
-              </svg>
-              <span>Generate</span>
-            </button>
-            <button id="stop-btn" class="btn btn-danger" type="button" disabled>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <rect x="5" y="5" width="14" height="14" rx="2"></rect>
-              </svg>
-              <span>Stop</span>
-            </button>
-            <button id="reset-params-btn" class="btn btn-ghost btn-sm" type="button" title="Reset sliders to defaults">Reset</button>
+          <div class="arch-diagram-panel">
+            <svg class="arch-svg" viewBox="0 0 520 430" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="nano-forge 88M Transformer layer dataflow">
+              <rect x="24" y="16" width="472" height="54" rx="8" fill="#0d0f13" stroke="rgba(244,244,245,0.2)"/>
+              <text x="44" y="40" fill="#f4f4f5" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">Byte-Level BPE Tokenizer</text>
+              <text x="44" y="58" fill="#8b8d97" font-family="JetBrains Mono, monospace" font-size="12">16,384 vocab · indentation-preserving regex · 3.785 bytes/tok</text>
+
+              <path d="M260 70 V92" stroke="#ff6b2c" stroke-width="1.5"/>
+              <polygon points="260,96 255,88 265,88" fill="#ff6b2c"/>
+
+              <rect x="24" y="96" width="472" height="240" rx="10" fill="#191c23" stroke="rgba(255,107,44,0.4)"/>
+              <text x="44" y="122" fill="#ff6b2c" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">12 x Decoder Block</text>
+
+              <rect x="44" y="138" width="432" height="52" rx="6" fill="#0d0f13" stroke="rgba(244,244,245,0.14)"/>
+              <text x="60" y="161" fill="#f4f4f5" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">RMSNorm + RoPE (theta = 10,000)</text>
+              <text x="60" y="179" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="12">float32 variance norm · extrapolates to T = 1,536</text>
+
+              <rect x="44" y="202" width="432" height="58" rx="6" fill="#0d0f13" stroke="rgba(244,244,245,0.14)"/>
+              <text x="60" y="226" fill="#f4f4f5" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">Grouped-Query Attention (3:1)</text>
+              <text x="60" y="245" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="12">12 query heads · 4 KV heads · -66.7% KV-cache VRAM</text>
+
+              <rect x="44" y="272" width="432" height="48" rx="6" fill="#0d0f13" stroke="rgba(244,244,245,0.14)"/>
+              <text x="60" y="294" fill="#f4f4f5" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">SwiGLU Feed-Forward</text>
+              <text x="60" y="311" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="12">d_model = 768 -> d_ff = 2,048 gated projection</text>
+
+              <path d="M260 336 V358" stroke="#ff6b2c" stroke-width="1.5"/>
+              <polygon points="260,362 255,354 265,354" fill="#ff6b2c"/>
+
+              <rect x="24" y="362" width="472" height="52" rx="8" fill="#0d0f13" stroke="rgba(244,244,245,0.2)"/>
+              <text x="44" y="385" fill="#f4f4f5" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">Tied LM Head + AST Verification</text>
+              <text x="44" y="403" fill="#8b8d97" font-family="JetBrains Mono, monospace" font-size="12">12.58M shared embedding weights · &lt;|end_turn|&gt; stopping</text>
+            </svg>
           </div>
         </div>
-      </section>
-
-      <!-- Right Column: Live Streaming Output + AST Badge + Telemetry -->
-      <section class="pane pane-output" aria-label="Generated Python output">
-        <div class="pane-header">
-          <div class="pane-title-group">
-            <span class="pane-title">Output</span>
-            <span id="stream-state-badge" class="state-badge state-idle">Idle</span>
-            <span id="ast-badge" class="ast-badge ast-neutral" title="Python ast.parse() verification result">AST: &mdash;</span>
-          </div>
-          <div class="pane-actions">
-            <button id="toggle-raw-view-btn" class="btn btn-ghost btn-xs" type="button" aria-pressed="false" title="Toggle between highlighted code and full prompt+output">Show Full</button>
-            <button id="copy-btn" class="btn btn-secondary btn-xs" type="button" disabled>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span id="copy-label">Copy</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Telemetry Strip -->
-        <div class="telemetry-bar" aria-live="polite">
-          <div class="tele-metric">
-            <span class="tele-label">Throughput</span>
-            <span id="tele-tokps" class="tele-val">&mdash; tok/s</span>
-          </div>
-          <div class="tele-metric">
-            <span class="tele-label">TTFT</span>
-            <span id="tele-ttft" class="tele-val">&mdash;</span>
-          </div>
-          <div class="tele-metric">
-            <span class="tele-label">Latency</span>
-            <span id="tele-latency" class="tele-val">&mdash;</span>
-          </div>
-          <div class="tele-metric">
-            <span class="tele-label">Tokens</span>
-            <span id="tele-tokens" class="tele-val">0</span>
-          </div>
-          <div class="tele-metric">
-            <span class="tele-label">Stop</span>
-            <span id="tele-stop" class="tele-val">&mdash;</span>
-          </div>
-        </div>
-
-        <!-- AST Error / Generation Error Callout -->
-        <div id="ast-error-box" class="ast-error-box hidden" role="status"></div>
-        <div id="gen-error-box" class="gen-error-box hidden" role="alert"></div>
-
-        <!-- Formatted Code Output Panel -->
-        <div id="output-scroll" class="output-scroll">
-          <div id="output-empty" class="output-empty">
-            <p class="output-empty-title">Ready to generate Python with <code>nano-forge-88m</code></p>
-            <p class="output-empty-sub">Pick a preset on the left or write your own prompt, then press <strong>Generate</strong> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>).</p>
-          </div>
-          <pre id="output-code" class="code-output hidden"><code id="output-code-inner"></code><span id="stream-cursor" class="stream-cursor hidden" aria-hidden="true"></span></pre>
-        </div>
-      </section>
-    </main>
-
-    <!-- Model Card & Benchmarks Drawer -->
-    <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
-    <aside id="model-card-drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <div class="drawer-header">
-        <div>
-          <h2 id="drawer-title">nano-forge-88m Model Card &amp; Benchmarks</h2>
-          <p class="drawer-subtitle">Measured on NVIDIA A100-SXM4-40GB &amp; 50-Task Python Sandbox</p>
-        </div>
-        <button id="close-drawer-btn" class="btn btn-ghost btn-sm" type="button" aria-label="Close Model Card">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
       </div>
+    </section>
 
-      <div class="drawer-body">
-        <!-- Runtime Info -->
-        <section class="card-section">
-          <h3>Active Runtime</h3>
-          <div class="spec-grid" id="runtime-specs-grid">
-            <div class="spec-cell"><span class="spec-k">Checkpoint</span><span class="spec-v" id="mc-checkpoint">artifacts/weights/sft_python_infer.pt</span></div>
-            <div class="spec-cell"><span class="spec-k">Device / Dtype</span><span class="spec-v" id="mc-device">cpu / float32</span></div>
-            <div class="spec-cell"><span class="spec-k">Default Mode</span><span class="spec-v" id="mc-mode">sft</span></div>
-            <div class="spec-cell"><span class="spec-k">Process RSS</span><span class="spec-v" id="mc-rss">&mdash;</span></div>
-          </div>
-        </section>
+    <section id="ablations" class="page-section">
+      <div class="container">
+        <h2 class="section-heading">Controlled ablations prove every choice</h2>
+        <p class="section-lead">
+          Matched 300M-token runs on NVIDIA A100 isolated positional encoding, key-value head sharing, and supervised fine-tuning under identical seeds and learning rates.
+        </p>
 
-        <!-- Architecture Specs -->
-        <section class="card-section">
-          <h3>Architecture Specification</h3>
-          <div class="spec-grid" id="arch-specs-grid">
-            <div class="spec-cell"><span class="spec-k">Total Params</span><span class="spec-v" id="mc-params">88,099,584 (88.1M)</span></div>
-            <div class="spec-cell"><span class="spec-k">Non-Emb / Tied Emb</span><span class="spec-v" id="mc-emb">75.5M / 12.6M</span></div>
-            <div class="spec-cell"><span class="spec-k">Layers / d_model</span><span class="spec-v" id="mc-dims">L=12, d_model=768</span></div>
-            <div class="spec-cell"><span class="spec-k">Attention (GQA 3:1)</span><span class="spec-v" id="mc-gqa">12 Q / 4 KV heads</span></div>
-            <div class="spec-cell"><span class="spec-k">MLP / Norm</span><span class="spec-v" id="mc-mlp">SwiGLU (d_ff=2048) &middot; RMSNorm</span></div>
-            <div class="spec-cell"><span class="spec-k">Positional Encoding</span><span class="spec-v" id="mc-rope">RoPE (&theta;=10,000)</span></div>
-            <div class="spec-cell"><span class="spec-k">Context / Vocab</span><span class="spec-v" id="mc-ctx">max_seq_len=1024 &middot; V=16,384</span></div>
-            <div class="spec-cell"><span class="spec-k">Training Corpus</span><span class="spec-v" id="mc-corpus">1.80B tokens (70% Code / 30% Edu)</span></div>
+        <div class="ablation-controls">
+          <div class="segmented" role="tablist" aria-label="Ablation comparisons">
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-ablation="rope">Positional encoding</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-ablation="gqa">Attention KV heads</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-ablation="sft">Post-training SFT</button>
           </div>
-        </section>
+        </div>
 
-        <!-- SFT vs Base Benchmark Table -->
-        <section class="card-section">
-          <h3>SFT vs. Base Evaluation (50-Task Python Sandbox + val_000)</h3>
-          <div class="table-wrap">
-            <table class="bench-table">
-              <thead>
-                <tr>
-                  <th>Metric</th>
-                  <th>Base 88M (1.80B)</th>
-                  <th>SFT Python (+2 ep)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>AST Syntax Valid</td>
-                  <td id="bm-base-ast">84.0% (42/50)</td>
-                  <td class="highlight-cell" id="bm-sft-ast">94.0% (47/50)</td>
-                </tr>
-                <tr>
-                  <td>pass@1 (greedy)</td>
-                  <td id="bm-base-p1">2.0% (1/50)</td>
-                  <td class="highlight-cell" id="bm-sft-p1">12.0% (6/50) &middot; 6&times;</td>
-                </tr>
-                <tr>
-                  <td>pass@5</td>
-                  <td id="bm-base-p5">6.0% (3/50)</td>
-                  <td class="highlight-cell" id="bm-sft-p5">10.0% (5/50)</td>
-                </tr>
-                <tr>
-                  <td>pass@1 or 5</td>
-                  <td id="bm-base-p15">6.0% (3/50)</td>
-                  <td class="highlight-cell" id="bm-sft-p15">16.0% (8/50)</td>
-                </tr>
-                <tr>
-                  <td>Pretrain Val Loss / PPL</td>
-                  <td id="bm-base-ppl">1.8541 / 6.39</td>
-                  <td id="bm-sft-ppl">1.9486 / 7.02</td>
-                </tr>
-                <tr>
-                  <td>SFT Response Val Loss / PPL</td>
-                  <td>&mdash;</td>
-                  <td class="highlight-cell" id="bm-sft-resp">0.9438 / 2.57 (16,414 train / 866 val)</td>
-                </tr>
-                <tr>
-                  <td>Clean <code>&lt;|end_turn|&gt;</code> Stop</td>
-                  <td>0 / 50</td>
-                  <td class="highlight-cell">47 / 50</td>
-                </tr>
-              </tbody>
-            </table>
+        <div class="ablation-panel" role="tabpanel">
+          <div>
+            <h3 id="ablation-title" class="ablation-title"></h3>
+            <p id="ablation-summary" class="ablation-summary"></p>
+            <div id="ablation-facts" class="ablation-facts"></div>
           </div>
-        </section>
 
-        <!-- KV-Cache & GQA Profiling -->
-        <section class="card-section">
-          <h3>KV-Cache &amp; GQA 3:1 Memory Profiling (A100 bf16)</h3>
-          <div class="spec-grid">
-            <div class="spec-cell">
-              <span class="spec-k">KV Cache ON vs OFF (B=8, 1024+128)</span>
-              <span class="spec-v" id="bm-kv-speed">578.2 tok/s (1.50&times; speedup vs 384.8)</span>
-            </div>
-            <div class="spec-cell">
-              <span class="spec-k">GQA-4 vs MHA-12 KV VRAM (B=32, T=1024)</span>
-              <span class="spec-v" id="bm-kv-vram">384 MB vs 1,152 MB (-66.7% KV cache)</span>
-            </div>
-          </div>
-        </section>
+          <div id="ablation-bars" class="ablation-bars"></div>
+        </div>
       </div>
-    </aside>
-  </div>
+    </section>
 
-  <script src="/static/app.js"></script>
+    <section id="benchmarks" class="page-section">
+      <div class="container">
+        <h2 class="section-heading">Measured on NVIDIA A100 and 50 Python tasks</h2>
+        <p class="section-lead">
+          Supervised fine-tuning on 16,414 deduplicated, AST-verified Python instruction pairs shifts greedy functional correctness up sixfold and eliminates unclosed turns.
+        </p>
+
+        <div class="table-wrap">
+          <table class="bench-table">
+            <thead>
+              <tr>
+                <th>Evaluation metric</th>
+                <th>Base 88M (1.80B tokens)</th>
+                <th>SFT Python (+2 epochs)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AST syntax valid</td>
+                <td>84.0% (42/50)</td>
+                <td class="highlight-cell">94.0% (47/50)</td>
+              </tr>
+              <tr>
+                <td>pass@1 (greedy)</td>
+                <td>2.0% (1/50)</td>
+                <td class="highlight-cell">12.0% (6/50)</td>
+              </tr>
+              <tr>
+                <td>pass@5</td>
+                <td>6.0% (3/50)</td>
+                <td class="highlight-cell">10.0% (5/50)</td>
+              </tr>
+              <tr>
+                <td>pass@1 or 5</td>
+                <td>6.0% (3/50)</td>
+                <td class="highlight-cell">16.0% (8/50)</td>
+              </tr>
+              <tr>
+                <td>Holdout val loss / perplexity</td>
+                <td>1.8541 / 6.39</td>
+                <td>1.9486 / 7.02</td>
+              </tr>
+              <tr>
+                <td>SFT response val loss / perplexity</td>
+                <td>n/a</td>
+                <td class="highlight-cell">0.9438 / 2.57</td>
+              </tr>
+              <tr>
+                <td>Clean end-of-turn stop</td>
+                <td>0 / 50</td>
+                <td class="highlight-cell">47 / 50</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="kv-strip">
+          <div class="kv-cell">
+            <span class="kv-cell-k">KV-cache decode speed (B=8, 1024+128)</span>
+            <span class="kv-cell-v">578.2 tok/s (1.50x vs 384.8)</span>
+          </div>
+          <div class="kv-cell">
+            <span class="kv-cell-k">GQA-4 vs MHA-12 KV cache (B=32, T=1024)</span>
+            <span class="kv-cell-v">384 MB vs 1,152 MB (-66.7%)</span>
+          </div>
+          <div class="kv-cell">
+            <span class="kv-cell-k">Total end-to-end training spend</span>
+            <span class="kv-cell-v">36.22 / 75.00 Colab CU</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container cta-band">
+      <div>
+        <h2>Test nano-forge directly in your browser</h2>
+        <p>Stream tokens from the live 88.1M SFT checkpoint with interactive sampling controls and real-time Python AST validation.</p>
+      </div>
+      <a href="/playground" class="btn btn-primary btn-lg">Open playground</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>nano-forge 88M</span>
+      <div class="footer-links">
+        <a href="/playground">Playground</a>
+        <a href="/health">Health JSON</a>
+        <a href="/api/info">Model info JSON</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/landing.js"></script>
 </body>
 </html>

@@ -243,9 +243,9 @@
     el.modeRawBtn.setAttribute("aria-pressed", String(nextMode === "raw"));
 
     if (nextMode === "sft") {
-      el.modeHint.innerHTML = 'Wraps prompt with <code>&lt;|system|&gt;&hellip;&lt;|user|&gt;&hellip;&lt;|assistant|&gt;</code> SFT template.';
+      el.modeHint.innerHTML = 'Wraps prompt with <code>&lt;|system|&gt;...&lt;|user|&gt;...&lt;|assistant|&gt;</code> SFT template.';
     } else {
-      el.modeHint.innerHTML = "Sends prompt verbatim as raw tokens (best for function signatures &amp; docstrings).";
+      el.modeHint.innerHTML = "Sends prompt verbatim as raw tokens (best for function signatures and docstrings).";
     }
 
     // If current prompt still matches the active preset in previous mode, swap seamlessly.
@@ -307,7 +307,7 @@
       }
     } else {
       el.astBadge.className = "ast-badge ast-neutral";
-      el.astBadge.textContent = "AST: \u2014";
+      el.astBadge.textContent = "AST: ready";
     }
   }
 
@@ -333,7 +333,7 @@
   }
 
   function formatDuration(ms) {
-    if (typeof ms !== "number" || !Number.isFinite(ms)) return "\u2014";
+    if (typeof ms !== "number" || !Number.isFinite(ms)) return "0 ms";
     if (ms < 1000) return `${Math.round(ms)} ms`;
     return `${(ms / 1000).toFixed(2)} s`;
   }
@@ -568,7 +568,7 @@
     state.fullText = "";
     state.showFull = false;
     el.toggleRawViewBtn.setAttribute("aria-pressed", "false");
-    el.toggleRawViewBtn.textContent = "Show Full";
+    el.toggleRawViewBtn.textContent = "Show full";
 
     el.genErrorBox.classList.add("hidden");
     el.genErrorBox.textContent = "";
@@ -749,8 +749,12 @@
   // ---------- Event Wiring & Init ----------
 
   function init() {
+    const requestedPreset = new URLSearchParams(window.location.search).get("preset");
+    const initialPreset = PRESETS.some((p) => p.id === requestedPreset)
+      ? requestedPreset
+      : PRESETS[0].id;
     renderPresets();
-    selectPreset(PRESETS[0].id);
+    selectPreset(initialPreset);
     setMode(DEFAULTS.mode);
     syncSliderDisplays();
     updatePromptCount();
@@ -798,7 +802,7 @@
     el.toggleRawViewBtn.addEventListener("click", () => {
       state.showFull = !state.showFull;
       el.toggleRawViewBtn.setAttribute("aria-pressed", String(state.showFull));
-      el.toggleRawViewBtn.textContent = state.showFull ? "Output Only" : "Show Full";
+      el.toggleRawViewBtn.textContent = state.showFull ? "Output only" : "Show full";
       renderOutputCode();
     });
 

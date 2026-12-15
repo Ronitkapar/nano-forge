@@ -326,7 +326,8 @@ def test_prequantized_int8_checkpoint_loading(tmp_path: Path) -> None:
 def test_static_and_index_serving(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dummy_ckpt: Path) -> None:
     static_dir = tmp_path / "static"
     static_dir.mkdir()
-    (static_dir / "index.html").write_text("<html><body>nano-forge UI</body></html>", encoding="utf-8")
+    (static_dir / "index.html").write_text("<html><body>nano-forge landing</body></html>", encoding="utf-8")
+    (static_dir / "playground.html").write_text("<html><body>nano-forge playground</body></html>", encoding="utf-8")
     (static_dir / "app.js").write_text("console.log('ok');", encoding="utf-8")
 
     monkeypatch.setattr(serve_app_mod, "STATIC_DIR", static_dir)
@@ -340,8 +341,26 @@ def test_static_and_index_serving(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     with TestClient(app) as client:
         root = client.get("/")
         assert root.status_code == 200
-        assert "nano-forge UI" in root.text
+        assert "nano-forge landing" in root.text
+
+        playground = client.get("/playground")
+        assert playground.status_code == 200
+        assert "nano-forge playground" in playground.text
 
         js = client.get("/static/app.js")
         assert js.status_code == 200
         assert "console.log('ok')" in js.text
+
+
+def test_real_static_assets_present(dummy_ckpt: Path) -> None:
+    app = create_app(
+        settings=ServeSettings(
+            checkpoint_path=str(dummy_ckpt),
+            tokenizer_dir="artifacts/tokenizer",
+            preload=False,
+        )
+    )
+    with TestClient(app) as client:
+        for path in ("/", "/playground", "/static/styles.css", "/static/landing.js", "/static/app.js"):
+            resp = client.get(path)
+            assert resp.status_code == 200
