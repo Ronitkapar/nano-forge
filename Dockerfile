@@ -4,7 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PYTHONPATH=/app/src \
-    PORT=10000 \
+    PORT=8080 \
     NANOFORGE_CHECKPOINT=artifacts/weights/sft_python_infer.pt \
     NANOFORGE_TOKENIZER_DIR=artifacts/tokenizer \
     NANOFORGE_DTYPE=auto \
@@ -30,6 +30,6 @@ RUN mkdir -p artifacts/weights && \
       python -c "import os, shutil, urllib.request; req = urllib.request.Request(os.environ['NANOFORGE_WEIGHTS_URL'], headers={'User-Agent': 'nano-forge-build/0.1'}); resp = urllib.request.urlopen(req, timeout=300); fh = open('artifacts/weights/sft_python_infer.pt.part', 'wb'); shutil.copyfileobj(resp, fh); fh.close(); resp.close(); os.replace('artifacts/weights/sft_python_infer.pt.part', 'artifacts/weights/sft_python_infer.pt')"; \
     fi
 
-EXPOSE 10000
+EXPOSE 8080
 
-CMD ["sh", "-c", "exec uvicorn nanoforge.serve.app:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1"]
+CMD ["sh", "-c", "exec uvicorn nanoforge.serve.app:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1"]

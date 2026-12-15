@@ -138,3 +138,27 @@ python benchmarks/plot_metrics.py \
   --eval-base benchmarks/reports/eval_base.json \
   --eval-sft benchmarks/reports/eval_sft.json
 ```
+
+---
+
+## Web Playground & Google Cloud Run Deployment
+
+### Local Inference Server
+```bash
+pip install -r requirements-serve.txt
+PYTHONPATH=src uvicorn nanoforge.serve.app:app --host 0.0.0.0 --port 8080
+```
+Open `http://localhost:8080` for the landing page and `http://localhost:8080/playground` for the live streaming Python playground.
+
+### Deploy to Google Cloud Run (`gcloud`)
+`Dockerfile` bakes the lean `sft_python_infer.pt` weights and tokenizer, listens on `${PORT:-8080}`, and `.dockerignore` excludes training logs, shards, and local checkpoints from the build context:
+
+```bash
+gcloud run deploy nano-forge \
+  --source . \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --memory 2Gi \
+  --cpu 2 \
+  --port 8080
+```
