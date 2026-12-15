@@ -141,14 +141,33 @@ python benchmarks/plot_metrics.py \
 
 ---
 
-## Web Playground & Google Cloud Run Deployment
+## Run Locally (Web Playground & Inference Server)
 
-### Local Inference Server
+### Option A: Python (`uvicorn`)
 ```bash
+git clone https://github.com/Ronitkapar/nano-forge.git
+cd nano-forge
+
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements-serve.txt
-PYTHONPATH=src uvicorn nanoforge.serve.app:app --host 0.0.0.0 --port 8080
+
+# Download the lean inference checkpoint (~169 MB) if not already present
+mkdir -p artifacts/weights
+curl -L -o artifacts/weights/sft_python_infer.pt \
+  https://github.com/Ronitkapar/nano-forge/releases/download/v1.0.0-weights/sft_python_infer.pt
+
+PYTHONPATH=src NANOFORGE_CHECKPOINT=artifacts/weights/sft_python_infer.pt \
+  uvicorn nanoforge.serve.app:app --host 0.0.0.0 --port 8080
 ```
-Open `http://localhost:8080` for the landing page and `http://localhost:8080/playground` for the live streaming Python playground.
+
+### Option B: Docker
+```bash
+docker build -t nano-forge .
+docker run --rm -p 8080:8080 nano-forge
+```
+
+Open `http://localhost:8080` for the landing page, `http://localhost:8080/playground` for the live streaming Python playground, and `http://localhost:8080/health` to verify readiness.
 
 ### Deploy to Google Cloud Run (`gcloud`)
 `Dockerfile` bakes the lean `sft_python_infer.pt` weights and tokenizer, listens on `${PORT:-8080}`, and `.dockerignore` excludes training logs, shards, and local checkpoints from the build context:
