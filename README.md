@@ -4,6 +4,16 @@ A from-scratch, reproducible PyTorch implementation of an **88.1M-parameter deco
 
 ---
 
+## Web Playground Demo
+
+Live SSE streaming inference on CPU (`bfloat16`, lean `169 MB` checkpoint) showing preset execution, real-time token throughput/TTFT telemetry, `ast.parse()` verification, and the interactive Model Card drawer:
+
+![nano-forge Web Playground Demo](docs/assets/playground_demo.gif)
+
+[Watch full-resolution MP4 (`1440×900`)](docs/assets/playground_demo.mp4) · [Jump to local run instructions](#run-locally-web-playground--inference-server)
+
+---
+
 ## Architecture & Training Spec
 
 | Component | Specification |
